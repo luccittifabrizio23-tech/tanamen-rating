@@ -1,0 +1,14 @@
+{
+  "name": "TANAMEN RATING",
+  "short_name": "TANAMEN",
+  "description": "Statistiche, votazioni e classifiche della squadra di calcetto TANAMEN.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0912",
+  "theme_color": "#0a0912",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

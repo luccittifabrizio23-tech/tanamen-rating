@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TANAMEN RATING</title>
+  <title>TANAMEN</title>
   <meta name="description" content="Statistiche, votazioni e classifiche della squadra di calcetto TANAMEN.">
   <meta name="theme-color" content="#0a0912">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,9 +23,8 @@
   <div id="shell" hidden>
     <div id="demo-ribbon" class="ribbon" hidden>MODALITÀ DEMO · dati di esempio solo su questo dispositivo</div>
     <header class="topbar">
-      <a href="#/" class="logo" aria-label="TANAMEN RATING, vai alla dashboard">
-        <span class="lg-mark tr-mark">TR</span>
-        <span class="lg-t"><b>TANAMEN</b><i>RATING</i></span>
+      <a href="#/" class="logo wordmark" aria-label="TANAMEN, vai alla dashboard">
+        <span class="tanamen-word" aria-label="TANAMEN"><span class="word-tan">TAN</span><span class="word-amen">AMEN</span></span>
       </a>
       <span class="sp"></span>
       <label class="sel"><select id="season" aria-label="Stagione"></select></label>
@@ -37,9 +36,9 @@
     <nav class="tabbar" aria-label="Navigazione principale">
       <div class="tabbar-in">
         <a href="#/" data-tab="home"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a>
-        <a href="#/partite" data-tab="matches"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>Partite</span></a>
+        <a href="#/partite" data-tab="matches"><svg class="ic match-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>Partite</span></a>
         <a href="#/classifiche" data-tab="lb"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5"/><path d="M12 14v4M8.5 20h7"/></svg><span>Classifiche</span></a>
-        <a href="#/giocatori" data-tab="players"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.8 3 2.6 3 4.7"/></svg><span>Giocatori</span></a>
+        <a href="#/giocatori" data-tab="players"><svg class="ic players-figure" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2z"/></svg><span>Giocatori</span></a>
         <a href="#/giocatori" id="tab-last" data-tab="me"></a>
       </div>
     </nav>

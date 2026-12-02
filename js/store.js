@@ -130,7 +130,18 @@
       async init() { db = load(); return user(); },
       async demoLogin(playerId) { db.session = { playerId }; save(); return user(); },
       async signOut() { db.session = null; save(); },
-      async loadAll() { return clone({ players: db.players, matches: db.matches }); },
+      async getThursdayMode() {
+      const { data, error } = await this.sb.rpc('get_thursday_mode');
+      if (error) throw new Error(tr(error.message));
+      return !!data;
+    },
+    async setThursdayMode(enabled) {
+      const { data, error } = await this.sb.rpc('admin_set_thursday_mode', { p_enabled: !!enabled });
+      if (error) throw new Error(tr(error.message));
+      return !!data;
+    },
+
+    async loadAll() { return clone({ players: db.players, matches: db.matches }); },
       async listLoginPlayers() { return clone(db.players.filter(p => p.active)); },
 
       async saveMatch(m) {
@@ -218,6 +229,8 @@
       async regenInvite() { return null; },
       async unlinkPlayer() { },
 
+      async getThursdayMode() { return !!(db.thursdayMode); },
+      async setThursdayMode(enabled) { needAdmin(); db.thursdayMode = !!enabled; save(); return db.thursdayMode; },
       async resetDemo() { db = seedDemo(); save(); return user(); },
       async clearMatches() { needAdmin(); db.matches = []; db.votes = []; db.ballots = []; save(); },
     };
@@ -280,6 +293,17 @@
       if (error) throw new Error(tr(error.message));
       const { data } = await this.sb.auth.getSession();
       return this._me(data.session);
+    },
+
+    async getThursdayMode() {
+      const { data, error } = await this.sb.rpc('get_thursday_mode');
+      if (error) throw new Error(tr(error.message));
+      return !!data;
+    },
+    async setThursdayMode(enabled) {
+      const { data, error } = await this.sb.rpc('admin_set_thursday_mode', { p_enabled: !!enabled });
+      if (error) throw new Error(tr(error.message));
+      return !!data;
     },
 
     async loadAll() {

@@ -29,7 +29,30 @@
   const mvpRow = mid => S.allRows.find(r => r.matchId === mid && r.mvp);
   const seasonText = () => S.season === 'all' ? 'Tutte le stagioni' : 'Stagione ' + R.seasonLabel(S.season);
   let _i = 0;
+  let thursdayMode = false;
+  let thursdayPoll = null;
   const rise = () => `style="--i:${_i++}"`;
+
+  function applyThursdayMode() {
+    document.body.classList.toggle('thursday-mode', !!thursdayMode);
+    const toggle = $('#thursday-toggle');
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', thursdayMode ? 'true' : 'false');
+      toggle.innerHTML = `${thursdayMode ? '⚡' : '🌙'}${thursdayMode ? 'Modalità infuocata attiva' : 'Attiva modalità infuocata'}`;
+      toggle.classList.toggle('is-on', thursdayMode);
+    }
+  }
+  async function syncThursdayMode() {
+    try { thursdayMode = !!(await Store.getThursdayMode()); applyThursdayMode(); }
+    catch (e) { /* Il tema resta invariato se la tabella non è stata ancora configurata. */ }
+  }
+  function startThursdaySync() {
+    if (thursdayPoll) clearInterval(thursdayPoll);
+    syncThursdayMode();
+    thursdayPoll = setInterval(() => {
+      if (document.visibilityState === 'visible' && S.user) syncThursdayMode();
+    }, 12000);
+  }
 
   function recompute() {
     S.allRows = R.buildRows(S.matches.filter(m => m.status !== 'bozza'));
@@ -136,7 +159,13 @@
     let h = openBanners();
     const welcomePlayer = P(myId());
     const welcomeName = welcomePlayer && welcomePlayer.name ? welcomePlayer.name : (S.user && S.user.email ? S.user.email.split('@')[0] : 'Tanamen');
-    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em>${esc(welcomeName)}.</em></h2><p>La tua squadra. I tuoi voti. Le tue statistiche.</p></div>`;
+    const welcomeKey = String(welcomeName).trim().toLowerCase();
+    const welcomeMarks = {
+      condor: { emoji: '🦅' }, supino: { emoji: '🐙' }, jon: { emoji: '🦀' },
+      gatto: { emoji: '😸' }, tapiro: { emoji: '🧢', captain: true }, mike: { emoji: '⚡️' }
+    };
+    const welcomeMark = welcomeMarks[welcomeKey] || { emoji: '⚽' };
+    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em> <span class="welcome-emoji" aria-hidden="true">${welcomeMark.emoji}</span>${welcomeMark.captain ? '<span class="captain-tag"><span aria-hidden="true">C</span> CAPITANO</span>' : ''}</h2><p>La tua squadra. I tuoi voti. Le tue statistiche.</p></div>`;
 
     h += `<section class="card hero" ${rise()}><div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-l"><span class="eyebrow">${seasonText()}</span>
@@ -160,8 +189,8 @@
         <div class="scoreb"><div class="sb-t"><i class="tdot a"></i>${esc(last.teamA)}</div>
           <div class="sb-s"><b>${last.scoreA ?? '–'}</b><span>–</span><b>${last.scoreB ?? '–'}</b></div>
           <div class="sb-t r">${esc(last.teamB)}<i class="tdot b"></i></div></div>
-        ${mp ? `<a class="mvp" href="#/giocatore/${mp.id}"><span class="mvp-l">${ic('trophy', 13)} MVP</span>${avatar(mp, 52, 'ring')}
-          <span class="mvp-n"><b>${esc(mp.name)}</b><small>${mv.goals} gol · ${mv.assists} assist · voto ${f2(mv.voteAvg)}</small></span>${rpill(mv.rating, 2, true)}</a>` : ''}
+        ${mp ? `<a class="mvp" href="#/giocatore/${mp.id}">${avatar(mp, 52, 'ring')}
+          <span class="mvp-n"><b>${esc(mp.name)} <span class="mvp-l">${ic('trophy', 13)} MVP</span></b><small>${mv.goals} gol · ${mv.assists} assist · voto ${f2(mv.voteAvg)}</small></span>${rpill(mv.rating, 2, true)}</a>` : ''}
         <a class="btn ghost block" href="#/partita/${last.id}">Dettagli partita${ic('chev', 14)}</a></section>`;
     } else {
       h += `<section class="card" ${rise()}>${empty('cal', 'Nessuna partita conclusa', isAdmin() ? 'Crea la prima partita dalla sezione Partite.' : 'Appena l\'amministratore chiude le votazioni vedrai qui l\'MVP.')}</section>`;
@@ -428,12 +457,18 @@
   function viewPlayers() {
     _i = 0;
     return `<div class="page-h"><h1>Giocatori</h1><span class="muted-s">${seasonText()}</span></div>
-      <div class="pgrid">${S.lb.byRating.map(s => {
+      <div class="pgrid">${S.lb.byRating.map((s, idx) => {
         const p = s.player;
-        return `<a class="card pcard ${p.id === myId() ? 'me' : ''}" href="#/giocatore/${p.id}" ${rise()}>${avatar(p, 64, 'ring')}
-          <b>${esc(p.name)}</b><span class="pc-b">${U.badgeIcons(S.lb.badges[p.id]) || '&nbsp;'}</span>
+        const isCaptain = String(p.name || '').trim().toLowerCase() === 'tapiro';
+        return `<a class="card pcard ${p.id === myId() ? 'me' : ''} ${isCaptain ? 'captain-card' : ''}" href="#/giocatore/${p.id}" ${rise()}>
+          <span class="pcard-rank">${idx === 0 ? '✦' : `#${idx + 1}`}</span>
+          <span class="pcard-avatar-wrap">${avatar(p, 68, 'ring')}<span class="pcard-status" aria-hidden="true"></span></span>
+          <b>${esc(p.name)}</b>
+          ${isCaptain ? '<span class="pc-captain">🧢 CAPITANO</span>' : ''}
+          <span class="pc-b">${U.badgeIcons(S.lb.badges[p.id]) || '&nbsp;'}</span>
           ${s.avgRating != null ? rpill(s.avgRating, 2, true) : '<span class="rpill big r-none">–</span>'}
-          <small>${s.games} pres · ${s.goals} gol · ${s.assists} ass</small></a>`;
+          <small><span>${s.games} pres</span><i>·</i><span>${s.goals} gol</span><i>·</i><span>${s.assists} ass</span></small>
+        </a>`;
       }).join('')}</div>`;
   }
 
@@ -516,6 +551,7 @@
     if (!isAdmin()) return notFound('Sezione riservata all\'amministratore');
     const C = R.CFG;
     let h = `<div class="page-h"><h1>Amministratore</h1></div>`;
+    h += `<section class="card thursday-admin" ${rise()}><div class="thursday-admin-copy"><span class="thursday-mini">TANAMEN POWER MODE</span><h2>Modalità Giovedì</h2><p>Attivala quando vuoi: il tema infuocato si sincronizza con tutta la squadra.</p></div><button id="thursday-toggle" class="btn ${thursdayMode ? 'primary' : 'ghost'} thursday-toggle ${thursdayMode ? 'is-on' : ''}" data-act="thursday-toggle" aria-pressed="${thursdayMode ? 'true' : 'false'}">${ic(thursdayMode ? 'zap' : 'moon',17)}${thursdayMode ? 'Modalità infuocata attiva' : 'Attiva modalità infuocata'}</button></section>`;
     if (DEMO) {
       h += `<div class="card note-card" ${rise()}>${ic('eye', 20)}<div><b>Modalità demo</b><p>I dati sono di esempio e vivono solo su questo dispositivo. Per condividerli con la squadra collega il database (vedi README).</p>
         <div class="ab-row"><button class="btn ghost sm" data-act="demo-reset">Ripristina dati di esempio</button><button class="btn danger-g sm" data-act="demo-clear">Svuota partite</button></div></div></div>`;
@@ -552,7 +588,7 @@
      ====================================================================== */
   const gate = () => $('#gate');
   function showGate(html) { $('#shell').hidden = true; gate().hidden = false; gate().innerHTML = `<div class="gate-in"><div class="g-logo">${logo()}</div>${html}</div>`; }
-  const logo = () => `<span class="logo"><span class="lg-mark tr-mark">TR</span><span class="lg-t"><b>${esc(CONF.TEAM_NAME || 'TANAMEN')}</b><i>RATING</i></span></span>`;
+  const logo = () => `<span class="logo wordmark" aria-label="TANAMEN"><span class="tanamen-word" aria-hidden="true"><span class="word-tan">TAN</span><span class="word-amen">AMEN</span></span></span>`;
 
   async function gateDemo() {
     const players = await Store.listLoginPlayers();
@@ -634,6 +670,7 @@
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
     try { await reload(); } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
     if (isAdmin() && !DEMO) { try { S.invites = await Store.getInvites(); } catch (e) { S.invites = {}; } }
+    startThursdaySync();
     if (S.season === 'all' && !S.firstLoad) {
       const saved = pref.get('tanamen_season');
       const cur = R.seasonOf(todayStr());
@@ -654,8 +691,20 @@
   /* ======================================================================
      Azioni (delegazione eventi)
      ====================================================================== */
+  let accountMenuModal = null;
   const ACT = {
     refresh: async () => { await showApp(); },
+    'thursday-toggle': async el => {
+      if (!isAdmin()) return toast('Solo l’amministratore può cambiare la modalità.', 'err');
+      el.disabled = true;
+      try {
+        thursdayMode = await Store.setThursdayMode(!thursdayMode);
+        applyThursdayMode();
+        route();
+        toast(thursdayMode ? 'Modalità Giovedì attivata per tutti ⚡' : 'Modalità Giovedì disattivata');
+      } catch (e) { toast(e.message || 'Impossibile aggiornare la modalità', 'err'); }
+      finally { el.disabled = false; }
+    },
     menu: () => {
       const me = P(myId());
       const m = modal({
@@ -665,7 +714,12 @@
           <button class="mi" data-act="push-enable" data-x>${ic('bell', 18)}Attiva notifiche</button><button class="mi" data-act="push-test" data-x>${ic('bell', 18)}Test notifiche</button><button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
           <button class="mi" data-act="logout" data-x>${ic('logout', 18)}${DEMO ? 'Cambia utente' : 'Esci'}</button></div>`,
       });
-      m.el.addEventListener('click', e => { if (e.target.closest('.mi')) setTimeout(() => m.close(), 0); });
+      accountMenuModal = m;
+      m.el.addEventListener('click', e => {
+        const item = e.target.closest('.mi');
+        // Keep the modal and its file input alive while the native file picker is open.
+        if (item && item.dataset.act !== 'avatar-pick') setTimeout(() => m.close(), 0);
+      });
     },
     'avatar-pick': () => { if (DEMO) { toast('La foto profilo richiede un account collegato.', 'err'); return; } $('#avatar-file')?.click(); },
     'avatar-remove': async () => {
@@ -727,8 +781,20 @@ toast(err.message || 'Errore notifiche', 'err');
 
     'vote-pick': el => {
       const b = S.ballot; if (!b) return;
-      b.votes[el.dataset.p] = +el.dataset.v;
-      const m = M(b.matchId); const root = $('#vote-root'); if (m && root) root.innerHTML = renderVote(m);
+      const picked = +el.dataset.v;
+      b.votes[el.dataset.p] = picked;
+      const m = M(b.matchId); const root = $('#vote-root');
+      if (m && root) {
+        root.innerHTML = renderVote(m);
+        // I voti alti ricevono un piccolo momento celebrativo; quelli bassi restano sobri.
+        if (picked >= 8) {
+          const selected = Array.from(root.querySelectorAll('.vc.on')).find(btn => btn.dataset.p === el.dataset.p);
+          if (selected) {
+            selected.classList.add('vote-celebrate');
+            if (picked === 10) selected.classList.add('vote-perfect');
+          }
+        }
+      }
     },
     'vote-submit': async el => {
       const b = S.ballot, m = b && M(b.matchId); if (!m) return;
@@ -793,9 +859,62 @@ toast(err.message || 'Errore notifiche', 'err');
     },
   };
 
+  // Micro-animazioni e feedback touch: decorative, brevi e senza bloccare i controlli.
+  function tanBurst(el, gold = false) {
+    if (!el || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const r = el.getBoundingClientRect();
+    const fx = document.createElement('span');
+    fx.className = `tan-burst${gold ? ' gold' : ''}`;
+    fx.setAttribute('aria-hidden', 'true');
+    fx.textContent = gold ? '✦ ✧ ✦' : '✦ ✧';
+    fx.style.left = `${r.left + r.width / 2}px`;
+    fx.style.top = `${r.top + r.height / 2}px`;
+    document.body.appendChild(fx);
+    window.setTimeout(() => fx.remove(), 900);
+  }
+  // Condor: cameo casuale di circa 1.7 secondi, sullo sfondo e non interattivo.
+  (function condorCameoLoop() {
+    window.setTimeout(() => {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced && document.visibilityState === 'visible' && !$('#shell')?.hidden) {
+        const bird = document.createElement('div');
+        bird.className = 'condor-cameo';
+        bird.setAttribute('aria-hidden', 'true');
+        bird.textContent = '🦅';
+        document.body.appendChild(bird);
+        window.setTimeout(() => bird.remove(), 1800);
+      }
+      condorCameoLoop();
+    }, 35000 + Math.random() * 45000);
+  })();
+
+  function spawnNavBall(nav) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = nav.getBoundingClientRect();
+    const ball = document.createElement('span');
+    ball.className = 'nav-ball-pop';
+    ball.setAttribute('aria-hidden', 'true');
+    ball.textContent = '⚽';
+    ball.style.left = `${r.left + r.width / 2}px`;
+    ball.style.top = `${r.top + r.height / 2}px`;
+    document.body.appendChild(ball);
+    window.setTimeout(() => ball.remove(), 760);
+  }
+
   document.addEventListener('click', e => {
+    const nav = e.target.closest('.tabbar a[data-tab]');
+    if (nav) {
+      nav.classList.remove('tap-pop'); void nav.offsetWidth; nav.classList.add('tap-pop');
+      if (nav.dataset.tab === 'matches') spawnNavBall(nav);
+      else if (nav.dataset.tab === 'players') { /* original player glyph animates in place */ }
+      else if (nav.dataset.tab === 'lb') tanBurst(nav, true);
+      else tanBurst(nav, false);
+      window.setTimeout(() => nav.classList.remove('tap-pop'), 650);
+    }
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (el.dataset.act === 'vote-pick' && Number(el.dataset.v) >= 8) tanBurst(el, Number(el.dataset.v) === 10);
+    if (el.dataset.act === 'step' && el.dataset.k === 'goals' && Number(el.dataset.d) > 0) tanBurst(el);
     const fn = ACT[el.dataset.act];
     if (fn) { if (el.tagName === 'A') e.preventDefault(); fn(el, e); }
   });
@@ -807,6 +926,9 @@ toast(err.message || 'Errore notifiche', 'err');
     const t = e.target;
     if (t.id === 'avatar-file' && t.files?.[0]) {
       const file = t.files[0];
+      // The change event proves the user has selected a file; it is now safe to close the menu.
+      accountMenuModal?.close();
+      accountMenuModal = null;
       try {
         if (file.size > 2 * 1024 * 1024) throw new Error('La foto deve pesare al massimo 2 MB.');
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Usa un’immagine JPG, PNG o WebP.');

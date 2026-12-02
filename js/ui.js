@@ -61,7 +61,11 @@
   const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const avatar = (p, size = 44, cls = '') => {
     const g = GRADS[hash(p.name) % GRADS.length];
-    return `<span class="av ${cls}" style="--g1:${g[0]};--g2:${g[1]};--s:${size}px" aria-hidden="true">${esc(p.name.slice(0, 2).toUpperCase())}</span>`;
+    const content = p.avatar_url
+      ? `<img src="${esc(p.avatar_url)}" alt="" class="av-photo">`
+      : esc(p.name.slice(0, 2).toUpperCase());
+
+    return `<span class="av ${cls}" style="--g1:${g[0]};--g2:${g[1]};--s:${size}px" aria-hidden="true">${content}</span>`;
   };
 
   /* ---------- Rating: colori e pillole ---------- */

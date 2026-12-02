@@ -284,9 +284,9 @@
 
     async loadAll() {
       const q = (t, cols = '*') => this.sb.from(t).select(cols);
-      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,claimed'), q('matches').order('match_date'), q('match_players'), q('vote_ballots')]);
+      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,claimed,avatar_url'), q('matches').order('match_date'), q('match_players'), q('vote_ballots')]);
       for (const r of [p, m, mp, b]) if (r.error) throw new Error(tr(r.error.message));
-      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, claimed: !!x.claimed }));
+      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, claimed: !!x.claimed, avatar_url: x.avatar_url || null }));
       const matches = m.data.map(x => ({
         id: x.id, date: x.match_date, place: x.place || '', teamA: x.team_a, teamB: x.team_b,
         scoreA: x.score_a, scoreB: x.score_b, notes: x.notes || '', status: x.status, closedAt: x.closed_at,

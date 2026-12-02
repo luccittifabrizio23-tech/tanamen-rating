@@ -351,3 +351,109 @@ body{background-color:var(--bg);background-image:radial-gradient(850px 360px at 
 .podium{gap:8px}.podium-item{border-radius:18px;border:1px solid #292932;background:linear-gradient(180deg,#191821,#101015);padding:14px 6px}.podium-item.p1{border-color:rgba(167,139,250,.5);transform:translateY(-4px)}.podium-rank{color:var(--pu2)}.hall-link{background:linear-gradient(120deg,rgba(109,40,217,.16),#14131a);border-color:rgba(139,92,246,.25)}.tabbar{background:rgba(8,8,12,.94);border-top-color:rgba(139,92,246,.18)}.tabbar-in{height:68px}.tabbar a{font-size:11px}.tabbar a.on{color:#c4b5fd}.tabbar a.on::before{width:34px;background:linear-gradient(90deg,#7c3aed,#c4b5fd);height:3px;box-shadow:0 0 12px rgba(139,92,246,.4)}
 .btn.primary{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 6px 20px -12px #a78bfa}.btn{border-radius:14px}.btn.ghost{background:#201e27;border-color:#32313b}.lrow{padding:12px 9px}.lrow.me{border:1px solid rgba(139,92,246,.22);background:rgba(139,92,246,.08)}.mcard{background:linear-gradient(180deg,#17171e,#111116)}.mc-score{padding:16px 0}.st-open{background:rgba(139,92,246,.14);color:#c4b5fd}.st-open i{background:#a78bfa}.rpill{border-radius:10px}.top{background:linear-gradient(145deg,#191720,#121117)}.top-l{letter-spacing:.12em}.roster{padding:10px}.ro-h h3{letter-spacing:.1em}.formrow .card{border-radius:16px}.page-h h1{letter-spacing:.05em}.chart{border-radius:14px}.empty{padding:28px 14px}.modal{border:1px solid #34313e}.tabbar a:active,.btn:active{transform:scale(.97)}
 @media(min-width:560px){#shell{box-shadow:0 0 80px rgba(0,0,0,.35)}}
+/* Cornice animata avatar */
+.av.ring {
+  animation: avatar-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes avatar-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 3.5px var(--pu2);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 10px 2px var(--pu2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av.ring {
+    animation: none;
+  }
+}
+
+.av-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+
+/* ===== Rifinitura visuale TANAMEN — layer leggero e reversibile ===== */
+:root {
+  --line-soft: rgba(167, 139, 250, .18);
+  --glow-soft: rgba(139, 92, 246, .16);
+}
+body {
+  background-image:
+    radial-gradient(560px 340px at 100% 0%, rgba(139, 92, 246, .13), transparent 70%),
+    radial-gradient(420px 300px at 0% 45%, rgba(56, 189, 248, .035), transparent 72%);
+}
+.topbar {
+  border-bottom-color: var(--line-soft);
+  box-shadow: 0 8px 26px -22px rgba(139, 92, 246, .55);
+}
+.card {
+  border-color: rgba(167, 139, 250, .13);
+  box-shadow: 0 12px 28px -22px rgba(0, 0, 0, .95);
+  transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+a.card:hover {
+  border-color: rgba(167, 139, 250, .32);
+  box-shadow: 0 16px 32px -24px rgba(139, 92, 246, .55);
+}
+.page-h h1 {
+  text-shadow: 0 0 22px rgba(167, 139, 250, .12);
+}
+.sec-h h2 {
+  color: #e7e1ff;
+}
+.btn.primary {
+  background: linear-gradient(130deg, #8b5cf6 0%, #6d28d9 72%, #5b21b6 100%);
+  box-shadow: 0 8px 22px -14px rgba(167, 139, 250, .95);
+}
+.btn.ghost {
+  transition: background .2s ease, border-color .2s ease, transform .15s ease;
+}
+.btn.ghost:hover:not(:disabled) {
+  background: #282432;
+  border-color: rgba(167, 139, 250, .4);
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: rgba(167, 139, 250, .7);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, .12);
+}
+.tabbar a.on::before {
+  box-shadow: 0 0 14px rgba(167, 139, 250, .55);
+}
+.av.ring {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(167, 139, 250, .85),
+              0 0 12px 1px rgba(139, 92, 246, .18);
+  animation: avatar-halo 3.4s ease-in-out infinite;
+}
+@keyframes avatar-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(167, 139, 250, .72),
+                0 0 9px 0 rgba(139, 92, 246, .14);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 3px 4px rgba(56, 189, 248, .55),
+                0 0 16px 2px rgba(139, 92, 246, .3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av.ring { animation: none; }
+  .card, .btn { transition: none; }
+}
+
+/* Micro-animazioni discrete: interazioni morbide, senza cambiare il layout */
+.card, .mi, .tabbar a, .btn { transition: transform .18s ease, border-color .22s ease, box-shadow .22s ease, background-color .22s ease; }
+.card:hover { border-color: rgba(167,139,250,.28); }
+.btn:active, .mi:active { transform: scale(.985); }
+.av-photo { animation: avatar-photo-in .35s ease both; }
+@keyframes avatar-photo-in { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .card, .mi, .tabbar a, .btn, .av-photo { transition:none; animation:none !important; }
+}

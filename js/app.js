@@ -661,12 +661,14 @@
       const m = modal({
         title: me ? me.name : 'Account', sheet: true,
         html: `<div class="menu">${S.user.email ? `<p class="muted-s">${esc(S.user.email)}</p>` : ''}
-          ${me ? `<a class="mi" href="#/giocatore/${me.id}" data-x>${ic('user', 18)}Il mio profilo</a>` : ''}
+          ${me ? `<a class="mi" href="#/giocatore/${me.id}" data-x>${ic('user', 18)}Il mio profilo</a><button class="mi" data-act="avatar-pick">${ic('image',18)}${me.avatar_url ? 'Cambia foto profilo' : 'Carica foto profilo'}</button><button class="mi" data-act="avatar-remove" ${me.avatar_url ? '' : 'disabled'}>${ic('x-circle',18)}Rimuovi foto</button><input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>` : ''}
           <button class="mi" data-act="push-enable" data-x>${ic('bell', 18)}Attiva notifiche</button><button class="mi" data-act="push-test" data-x>${ic('bell', 18)}Test notifiche</button><button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
           <button class="mi" data-act="logout" data-x>${ic('logout', 18)}${DEMO ? 'Cambia utente' : 'Esci'}</button></div>`,
       });
       m.el.addEventListener('click', e => { if (e.target.closest('.mi')) setTimeout(() => m.close(), 0); });
     },
+    'avatar-pick': () => { if (DEMO) { toast('La foto profilo richiede un account collegato.', 'err'); return; } $('#avatar-file')?.click(); },
+    'avatar-remove': async () => { try { const me=P(myId()); if (!me || !Store.sb) throw new Error('Account non disponibile'); const {error}=await Store.sb.from('players').update({avatar_url:null}).eq('id',me.id); if(error) throw error; await showApp(); toast('Foto profilo rimossa'); } catch(err) { toast(err.message || 'Impossibile rimuovere la foto', 'err'); } },
     'push-enable': async () => {
       try {
         if (DEMO || !Store.getAccessToken) throw new Error('Le notifiche push richiedono un account collegato al database condiviso.');
@@ -791,8 +793,24 @@ toast(err.message || 'Errore notifiche', 'err');
     const k = e.target.dataset && e.target.dataset.bind;
     if (k && S.form) S.form[k] = e.target.value;
   });
-  document.addEventListener('change', e => {
+  document.addEventListener('change', async e => {
     const t = e.target;
+    if (t.id === 'avatar-file' && t.files?.[0]) {
+      const file=t.files[0];
+      try {
+        if (file.size > 2*1024*1024) throw new Error('La foto deve pesare al massimo 2 MB.');
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Usa un’immagine JPG, PNG o WebP.');
+        const me=P(myId()); if (!me || !Store.sb || !S.user?.id) throw new Error('Account non disponibile.');
+        toast('Caricamento foto…');
+        const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+        const path=`${S.user.id}/profile-${Date.now()}.${ext}`;
+        const {error:upErr}=await Store.sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type}); if(upErr) throw upErr;
+        const {data}=Store.sb.storage.from('avatars').getPublicUrl(path);
+        const {error:dbErr}=await Store.sb.from('players').update({avatar_url:data.publicUrl}).eq('id',me.id); if(dbErr) throw dbErr;
+        await showApp(); toast('Foto profilo aggiornata');
+      } catch(err) { toast(err.message || 'Impossibile caricare la foto', 'err'); } finally { t.value=''; }
+      return;
+    }
     if (t.id === 'season') {
       S.season = t.value === 'all' ? 'all' : +t.value; pref.set('tanamen_season', String(S.season));
       recompute(); route._keep = true; route(); return;

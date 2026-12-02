@@ -668,7 +668,17 @@
       m.el.addEventListener('click', e => { if (e.target.closest('.mi')) setTimeout(() => m.close(), 0); });
     },
     'avatar-pick': () => { if (DEMO) { toast('La foto profilo richiede un account collegato.', 'err'); return; } $('#avatar-file')?.click(); },
-    'avatar-remove': async () => { try { const me=P(myId()); if (!me || !Store.sb) throw new Error('Account non disponibile'); const {error}=await Store.sb.from('players').update({avatar_url:null}).eq('id',me.id); if(error) throw error; await showApp(); toast('Foto profilo rimossa'); } catch(err) { toast(err.message || 'Impossibile rimuovere la foto', 'err'); } },
+    'avatar-remove': async () => {
+      try {
+        if (!P(myId()) || !Store.sb || !S.user?.id) throw new Error('Account non disponibile');
+        const { error } = await Store.sb.rpc('remove_my_avatar');
+        if (error) throw error;
+        await showApp();
+        toast('Foto profilo rimossa');
+      } catch (err) {
+        toast(err.message || 'Impossibile rimuovere la foto', 'err');
+      }
+    },
     'push-enable': async () => {
       try {
         if (DEMO || !Store.getAccessToken) throw new Error('Le notifiche push richiedono un account collegato al database condiviso.');
@@ -796,19 +806,37 @@ toast(err.message || 'Errore notifiche', 'err');
   document.addEventListener('change', async e => {
     const t = e.target;
     if (t.id === 'avatar-file' && t.files?.[0]) {
-      const file=t.files[0];
+      const file = t.files[0];
       try {
-        if (file.size > 2*1024*1024) throw new Error('La foto deve pesare al massimo 2 MB.');
-        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Usa un’immagine JPG, PNG o WebP.');
-        const me=P(myId()); if (!me || !Store.sb || !S.user?.id) throw new Error('Account non disponibile.');
+        if (file.size > 2 * 1024 * 1024) throw new Error('La foto deve pesare al massimo 2 MB.');
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Usa un’immagine JPG, PNG o WebP.');
+        if (!P(myId()) || !Store.sb || !S.user?.id) throw new Error('Account non disponibile.');
+
         toast('Caricamento foto…');
-        const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-        const path=`${S.user.id}/profile-${Date.now()}.${ext}`;
-        const {error:upErr}=await Store.sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type}); if(upErr) throw upErr;
-        const {data}=Store.sb.storage.from('avatars').getPublicUrl(path);
-        const {error:dbErr}=await Store.sb.from('players').update({avatar_url:data.publicUrl}).eq('id',me.id); if(dbErr) throw dbErr;
-        await showApp(); toast('Foto profilo aggiornata');
-      } catch(err) { toast(err.message || 'Impossibile caricare la foto', 'err'); } finally { t.value=''; }
+        const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        // Ogni immagine ha un percorso nuovo: non serve upsert e basta la policy INSERT del proprietario.
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const path = `${S.user.id}/profile-${stamp}.${ext}`;
+        const { error: upErr } = await Store.sb.storage.from('avatars').upload(path, file, {
+          upsert: false,
+          contentType: file.type,
+          cacheControl: '3600'
+        });
+        if (upErr) throw upErr;
+
+        const { data } = Store.sb.storage.from('avatars').getPublicUrl(path);
+        const { error: rpcErr } = await Store.sb.rpc('set_my_avatar', { p_avatar_url: data.publicUrl });
+        if (rpcErr) throw rpcErr;
+
+        await showApp();
+        toast('Foto profilo aggiornata');
+      } catch (err) {
+        console.error('TANAMEN avatar upload:', err);
+        const message = err.message || 'Impossibile caricare la foto';
+        toast(message, 'err');
+      } finally {
+        t.value = '';
+      }
       return;
     }
     if (t.id === 'season') {

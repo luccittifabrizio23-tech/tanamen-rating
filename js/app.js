@@ -9,6 +9,7 @@
   const { $, $$, esc, f1, f2, plural, dShort, dNum, dLong, dMonth, ic, avatar, rcls, rpill, spark, gauge,
     chartHost, mountCharts, animateCounts, modal, confirmBox, promptBox, toast } = U;
   const DEMO = Store.mode === 'demo';
+  function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=window.atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 
   /* ---------- Stato ---------- */
   const S = {
@@ -133,6 +134,9 @@
     const assists = S.rows.reduce((s, r) => s + r.assists, 0);
 
     let h = openBanners();
+    const welcomePlayer = P(myId());
+    const welcomeName = welcomePlayer && welcomePlayer.name ? welcomePlayer.name : (S.user && S.user.email ? S.user.email.split('@')[0] : 'Tanamen');
+    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em>${esc(welcomeName)}.</em></h2><p>La tua squadra. I tuoi voti. Le tue statistiche.</p></div>`;
 
     h += `<section class="card hero" ${rise()}><div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-l"><span class="eyebrow">${seasonText()}</span>
@@ -165,6 +169,13 @@
 
     h += `<div class="grid2">${topCard('Capocannoniere', 'ball', lb.scorers, s => s.goals, 'gol', 'scorers')}${topCard('Assistman', 'assist', lb.assisters, s => s.assists, 'assist', 'assists')}</div>`;
 
+    // Podio stagionale: primi tre rating con stile 2.0
+    const podium = lb.byRating.filter(x => x.avgRating != null).slice(0, 3);
+    if (podium.length) {
+      h += section('Podio Tanamen', more('#/classifiche'));
+      h += `<div class="podium">${podium.map((s, i) => `<a class="podium-item p${i+1}" href="#/giocatore/${s.player.id}">${i===0?'<span class="podium-crown">♛</span>':''}<span class="podium-rank">${i+1}</span>${avatar(s.player, 48, 'ring')}<b>${esc(s.player.name)}</b>${rpill(s.avgRating,2)}<small>${s.ratedGames} valutate</small></a>`).join('')}</div>`;
+    }
+    h += `<a class="card hall-link" href="#/hall"><span class="hall-icon">♜</span><span><b>Hall of Fame</b><small>Record, MVP e storia del Tanamen</small></span>${ic('chev',16)}</a>`;
     h += section('Classifica generale', more('#/classifiche'));
     h += `<div class="card list">${lb.byRating.slice(0, 8).map((s, i) => lrow(s, i + 1)).join('') || empty('users', 'Nessun giocatore')}</div>`;
 
@@ -281,7 +292,7 @@
     }
 
     const sorter = (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || b.goals - a.goals || b.assists - a.assists;
-    ['A', 'B'].forEach(t => {
+    (m.teamB && m.teamB.trim() ? ['A', 'B'] : ['A']).forEach(t => {
       const es = entries.filter(e => e.team === t).sort(sorter);
       h += `<section class="card roster" ${rise()}><div class="ro-h"><i class="tdot ${t.toLowerCase()}"></i><h3>${esc(t === 'A' ? m.teamA : m.teamB)}</h3>
         <span>${es.reduce((s, e) => s + e.goals, 0)} gol segnati</span></div>
@@ -303,7 +314,7 @@
     });
     S.form = {
       id: m ? m.id : null, date: m ? m.date : todayStr(), place: m ? m.place : '',
-      teamA: m ? m.teamA : 'Bianchi', teamB: m ? m.teamB : 'Neri',
+      teamA: m ? m.teamA : 'TANAMEN', teamB: m ? m.teamB : '',
       scoreA: m && m.scoreA != null ? m.scoreA : 0, scoreB: m && m.scoreB != null ? m.scoreB : 0,
       notes: m ? m.notes : '', openNow: true, roster, locked: !!(m && m.ballots.length),
     };
@@ -322,22 +333,22 @@
       return `<div class="frow ${r.team ? 'on' : ''}"><div class="fr-p">${avatar(p, 34)}<b>${esc(p.name)}</b></div>
         <div class="seg3" role="group" aria-label="Presenza di ${esc(p.name)}">
           <button type="button" class="${!r.team ? 'on' : ''}" data-act="f-team" data-pid="${p.id}" data-t="" ${f.locked ? 'disabled' : ''}>Assente</button>
-          <button type="button" class="${r.team === 'A' ? 'on a' : ''}" data-act="f-team" data-pid="${p.id}" data-t="A" ${f.locked ? 'disabled' : ''}>A</button>
-          <button type="button" class="${r.team === 'B' ? 'on b' : ''}" data-act="f-team" data-pid="${p.id}" data-t="B" ${f.locked ? 'disabled' : ''}>B</button></div>
+          <button type="button" class="${r.team === 'A' ? 'on a' : ''}" data-act="f-team" data-pid="${p.id}" data-t="A" ${f.locked ? 'disabled' : ''}>${f.teamB.trim() ? 'A' : 'Presente'}</button>
+          ${f.teamB.trim() ? `<button type="button" class="${r.team === 'B' ? 'on b' : ''}" data-act="f-team" data-pid="${p.id}" data-t="B" ${f.locked ? 'disabled' : ''}>B</button>` : ''}</div>
         ${r.team ? `<div class="fr-s"><span class="lbl">${ic('ball', 15)}Gol${stepper('goals', r.goals, p.id)}</span><span class="lbl">${ic('assist', 15)}Assist${stepper('assists', r.assists, p.id)}</span></div>` : ''}</div>`;
     };
     return `<div class="card form"><div class="two">
         <label class="fld"><span>Data</span><input type="date" data-bind="date" value="${esc(f.date)}"></label>
         <label class="fld"><span>Campo (facoltativo)</span><input type="text" data-bind="place" value="${esc(f.place)}" maxlength="40" placeholder="Es. Campo da calcetto"></label></div>
       <div class="two"><label class="fld"><span>Squadra A</span><input type="text" data-bind="teamA" value="${esc(f.teamA)}" maxlength="24"></label>
-        <label class="fld"><span>Squadra B</span><input type="text" data-bind="teamB" value="${esc(f.teamB)}" maxlength="24"></label></div></div>
+        <label class="fld"><span>Avversario <small>(facoltativo)</small></span><input type="text" data-bind="teamB" value="${esc(f.teamB)}" maxlength="24" placeholder="Lascia vuoto"></label></div></div>
       <div class="card form"><h3 class="h3">Risultato</h3>
         <div class="score-edit"><div class="se"><small>${esc(f.teamA || 'Squadra A')}</small>${stepper('scoreA', f.scoreA)}</div><i>–</i>
-          <div class="se"><small>${esc(f.teamB || 'Squadra B')}</small>${stepper('scoreB', f.scoreB)}</div></div>
-        <div class="hint">Gol individuali: A <b>${gA}</b> · B <b>${gB}</b> ${gA !== f.scoreA || gB !== f.scoreB ? '<button type="button" class="link" data-act="f-usesum">Usa questi</button>' : '<span class="ok">✓ coincidono</span>'}</div></div>
+          ${f.teamB.trim() ? `<div class="se"><small>${esc(f.teamB)}</small>${stepper('scoreB', f.scoreB)}</div>` : `<div class="se"><small>Partita interna</small><span class="muted-s">Nessun risultato avversario</span></div>`}</div>
+        <div class="hint">${f.teamB.trim() ? `Gol individuali: A <b>${gA}</b> · B <b>${gB}</b>` : `Gol individuali TANAMEN: <b>${gA}</b>`} ${gA !== f.scoreA || gB !== f.scoreB ? '<button type="button" class="link" data-act="f-usesum">Usa questi</button>' : '<span class="ok">✓ coincidono</span>'}</div></div>
       <div class="card form"><div class="h3-row"><h3 class="h3">Presenze e statistiche</h3><span class="muted-s">${present} presenti</span></div>
         <p class="note">${f.locked ? 'Ci sono già voti registrati: la lista dei presenti è bloccata, ma puoi correggere gol e assist.' : 'Segna chi ha giocato e per quale squadra, poi inserisci gol e assist.'}</p>
-        ${f.locked ? '' : '<button type="button" class="btn ghost sm" data-act="f-fill">Tutti presenti (squadre alternate)</button>'}
+        ${f.locked ? '' : `<button type="button" class="btn ghost sm" data-act="f-fill">${f.teamB.trim() ? 'Tutti presenti (squadre alternate)' : 'Segna tutti presenti'}</button>`}
         ${pl.map(frow).join('')}</div>
       <div class="card form"><label class="fld"><span>Note (facoltative)</span><textarea data-bind="notes" rows="2" maxlength="200" placeholder="Es. partita decisa ai rigori">${esc(f.notes)}</textarea></label>
         ${f.id ? '' : `<label class="check"><input type="checkbox" data-bind-check="openNow" ${f.openNow ? 'checked' : ''}><span>Apri subito le votazioni <small>(altrimenti resta una bozza visibile solo a te)</small></span></label>`}</div>
@@ -354,12 +365,13 @@
     const f = S.form;
     const parts = Object.entries(f.roster).filter(([, r]) => r.team).map(([pid, r]) => ({ playerId: pid, team: r.team, goals: r.goals, assists: r.assists }));
     if (!f.date) return toast('Inserisci la data', 'err');
-    if (!parts.some(p => p.team === 'A') || !parts.some(p => p.team === 'B')) return toast('Servono almeno un giocatore per squadra', 'err');
+    if (!parts.some(p => p.team === 'A')) return toast('Seleziona almeno un giocatore presente', 'err');
+    if (f.teamB.trim() && !parts.some(p => p.team === 'B')) return toast('Servono giocatori nella squadra B', 'err');
     const btn = $('[data-act="f-save"]'); if (btn) btn.disabled = true;
     try {
       const id = await Store.saveMatch({
-        id: f.id, date: f.date, place: f.place.trim(), teamA: f.teamA.trim() || 'Squadra A', teamB: f.teamB.trim() || 'Squadra B',
-        scoreA: f.scoreA, scoreB: f.scoreB, notes: f.notes.trim(), status: f.id ? undefined : (f.openNow ? 'aperta' : 'bozza'), participants: parts,
+        id: f.id, date: f.date, place: f.place.trim(), teamA: f.teamA.trim() || 'TANAMEN', teamB: f.teamB.trim(),
+        scoreA: f.teamB.trim() ? f.scoreA : null, scoreB: f.teamB.trim() ? f.scoreB : null, notes: f.notes.trim(), status: f.id ? undefined : (f.openNow ? 'aperta' : 'bozza'), participants: parts,
       });
       await reload();
       toast(f.id ? 'Partita aggiornata' : 'Partita creata');
@@ -481,6 +493,21 @@
     return h;
   }
 
+  function viewHall() {
+    _i = 0; const lb = S.lb;
+    const cards = [
+      ['♛','MVP stagionali',lb.mvps.filter(x=>x.mvps>0).slice(0,3).map((x,i)=>`${i+1}. ${esc(x.player.name)} · ${x.mvps}`).join('<br>') || 'Ancora nessun MVP'],
+      ['⚽','Capocannonieri',lb.scorers.filter(x=>x.goals>0).slice(0,3).map((x,i)=>`${i+1}. ${esc(x.player.name)} · ${x.goals}`).join('<br>') || 'Ancora nessun gol'],
+      ['➶','Assistman',lb.assisters.filter(x=>x.assists>0).slice(0,3).map((x,i)=>`${i+1}. ${esc(x.player.name)} · ${x.assists}`).join('<br>') || 'Ancora nessun assist'],
+      ['★','Rating più alto',lb.bestSingles.slice(0,3).map((x,i)=>`${i+1}. ${esc(x.player.name)} · ${f2(x.rating)}`).join('<br>') || 'Ancora nessuna prestazione']
+    ];
+    return `<div class="page-h"><h1>Hall of Fame</h1></div><p class="muted-s">I record della stagione selezionata: ${seasonText()}</p><div class="hall-grid">${cards.map(c=>`<div class="card hall-card"><span>${c[0]}</span><h3>${c[1]}</h3><div>${c[2]}</div></div>`).join('')}</div><a class="btn ghost block" href="#/stagioni">Archivio stagioni</a>`;
+  }
+  function viewSeasons() {
+    const years=[...new Set(S.matches.filter(m=>m.status!=='bozza').map(m=>R.seasonOf(m.date)))].sort((a,b)=>b-a);
+    return `<div class="page-h"><h1>Stagioni</h1></div><div class="card season-card"><b>Stagione attuale</b><h2>${R.seasonLabel(R.seasonOf(todayStr()))}</h2><p>${S.matches.filter(m=>m.status==='chiusa'&&R.seasonOf(m.date)===R.seasonOf(todayStr())).length} partite concluse</p></div><div class="card list">${years.map(y=>{const ms=S.matches.filter(m=>m.status==='chiusa'&&R.seasonOf(m.date)===y);const rows=ms.flatMap(m=>R.computeMatch(m).entries).filter(e=>e.rating!=null);const avg=rows.length?rows.reduce((a,e)=>a+e.rating,0)/rows.length:null;return `<a class="season-row" href="#/classifiche" data-season-info="${y}"><b>${R.seasonLabel(y)}</b><span>${ms.length} partite</span><strong>${avg==null?'–':f2(avg)}</strong></a>`}).join('')||empty('cal','Nessuna stagione registrata')}</div>`;
+  }
+
   /* ======================================================================
      AMMINISTRAZIONE
      ====================================================================== */
@@ -525,7 +552,7 @@
      ====================================================================== */
   const gate = () => $('#gate');
   function showGate(html) { $('#shell').hidden = true; gate().hidden = false; gate().innerHTML = `<div class="gate-in"><div class="g-logo">${logo()}</div>${html}</div>`; }
-  const logo = () => `<span class="logo"><span class="lg-mark">${ic('ball', 22)}</span><span class="lg-t"><b>${esc(CONF.TEAM_NAME || 'TANAMEN')}</b><i>RATING</i></span></span>`;
+  const logo = () => `<span class="logo"><span class="lg-mark tr-mark">TR</span><span class="lg-t"><b>${esc(CONF.TEAM_NAME || 'TANAMEN')}</b><i>RATING</i></span></span>`;
 
   async function gateDemo() {
     const players = await Store.listLoginPlayers();
@@ -588,6 +615,8 @@
     } else if (a === 'classifiche') { tab = 'lb'; html = viewLb(b); }
     else if (a === 'giocatori') { tab = 'players'; html = viewPlayers(); }
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
+    else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
+    else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
     else if (a === 'admin') { tab = 'admin'; html = viewAdmin(); }
     else html = notFound();
 
@@ -633,11 +662,50 @@
         title: me ? me.name : 'Account', sheet: true,
         html: `<div class="menu">${S.user.email ? `<p class="muted-s">${esc(S.user.email)}</p>` : ''}
           ${me ? `<a class="mi" href="#/giocatore/${me.id}" data-x>${ic('user', 18)}Il mio profilo</a>` : ''}
-          <button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
+          <button class="mi" data-act="push-enable" data-x>${ic('bell', 18)}Attiva notifiche</button><button class="mi" data-act="push-test" data-x>${ic('bell', 18)}Test notifiche</button><button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
           <button class="mi" data-act="logout" data-x>${ic('logout', 18)}${DEMO ? 'Cambia utente' : 'Esci'}</button></div>`,
       });
       m.el.addEventListener('click', e => { if (e.target.closest('.mi')) setTimeout(() => m.close(), 0); });
     },
+    'push-enable': async () => {
+      try {
+        if (DEMO || !Store.getAccessToken) throw new Error('Le notifiche push richiedono un account collegato al database condiviso.');
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) throw new Error('Questo browser non supporta le notifiche push.');
+        const key = CONF.VAPID_PUBLIC_KEY || '';
+        if (!key) throw new Error('Le notifiche sono predisposte, ma manca la chiave VAPID pubblica. Consultare PUSH-SETUP.md.');
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') throw new Error('Permesso notifiche non concesso.');
+        const reg = await navigator.serviceWorker.register('./service-worker.js');
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+        const cfg = window.TANAMEN_CONFIG || {};
+        if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) throw new Error('Configurazione Supabase mancante.');
+        const response = await fetch(cfg.SUPABASE_URL + '/rest/v1/push_subscriptions', { method:'POST', headers:{'apikey':cfg.SUPABASE_ANON_KEY,'Authorization':'Bearer '+(await Store.getAccessToken()),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'}, body:JSON.stringify({user_id:S.user.id,subscription:sub.toJSON(),endpoint:sub.endpoint}) });
+        if (!response.ok) throw new Error('Subscription non salvata. Verifica tabella e policy SQL.');
+        toast('Notifiche attivate su questo dispositivo');
+      } catch(err) { toast(err.message || 'Impossibile attivare notifiche', 'err'); }
+    },'push-test': async () => {
+try {
+const cfg = window.TANAMEN_CONFIG || {};
+const token = await Store.getAccessToken();
+const response = await fetch(cfg.SUPABASE_URL + '/functions/v1/send-push', {
+method: 'POST',
+headers: {
+'apikey': cfg.SUPABASE_ANON_KEY,
+'Authorization': 'Bearer ' + token,
+'Content-Type': 'application/json'
+},
+body: JSON.stringify({
+title: 'TANAMEN ⚽',
+body: 'Notifica di prova! Le push funzionano.'
+})
+});
+const result = await response.json();
+if (!response.ok) throw new Error(result.error || 'Errore invio');
+toast('Invio completato: ' + result.sent);
+} catch (err) {
+toast(err.message || 'Errore notifiche', 'err');
+}
+},
     logout: async () => { await Store.signOut(); S.user = null; S.form = null; S.ballot = null; location.hash = ''; DEMO ? gateDemo() : gateAuth('in'); },
     'demo-pick': async el => { S.user = await Store.demoLogin(el.dataset.id); location.hash = ''; await showApp(); },
     'demo-reset': async () => { if (await confirmBox('Ripristinare i dati di esempio?', 'Le modifiche fatte in demo andranno perse.', 'Ripristina', true)) { S.user = await Store.resetDemo(); await run(async () => { }, 'Dati di esempio ripristinati'); renderHeader(); } },
@@ -684,7 +752,7 @@
       renderForm();
     },
     'f-team': el => { const r = S.form.roster[el.dataset.pid]; r.team = el.dataset.t || null; if (!r.team) { r.goals = 0; r.assists = 0; } renderForm(); },
-    'f-fill': () => { let i = 0; S.players.filter(p => p.active).forEach(p => { S.form.roster[p.id].team = i++ % 2 ? 'B' : 'A'; }); renderForm(); },
+    'f-fill': () => { let i = 0; S.players.filter(p => p.active).forEach(p => { S.form.roster[p.id].team = S.form.teamB.trim() ? (i++ % 2 ? 'B' : 'A') : 'A'; }); renderForm(); },
     'f-usesum': () => {
       const f = S.form; let a = 0, b = 0;
       Object.values(f.roster).forEach(r => { if (r.team === 'A') a += r.goals; if (r.team === 'B') b += r.goals; });

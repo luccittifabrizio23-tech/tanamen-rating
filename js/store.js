@@ -274,6 +274,7 @@
       return this._me(data.session);
     },
     async signOut() { await this.sb.auth.signOut(); },
+    async getAccessToken() { const {data}=await this.sb.auth.getSession(); return data.session?.access_token || null; },
     async claimPlayer(code) {
       const { error } = await this.sb.rpc('claim_player', { p_code: code });
       if (error) throw new Error(tr(error.message));

@@ -270,3 +270,84 @@ input[type="date"] { color-scheme: dark; min-height: 46px; }
 
 @media (min-width: 700px) { body { font-size: 15.5px; } #view { padding-top: 24px; } .tabbar-in { border-radius: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } .c-line, .spark polyline { stroke-dashoffset: 0; } }
+
+/* TANAMEN RATING 2.0 — visual refinement pass */
+:root {
+  --bg: #07090d; --bg2: #0c1118; --card: #111821; --card2: #182331;
+  --line: #202c3b; --line2: #34485c; --pu: #8b5cf6; --pu2: #a78bfa;
+  --pu3: #ddd6fe; --shadow: 0 14px 36px -18px rgba(0,0,0,.8);
+}
+body {
+  background-image: radial-gradient(800px 400px at 90% -100px, rgba(139,92,246,.18), transparent 68%),
+    radial-gradient(600px 320px at -15% 30%, rgba(56,189,248,.07), transparent 70%);
+}
+.topbar { border-bottom-color: rgba(167,139,250,.16); }
+.card { background: linear-gradient(155deg, rgba(20,29,40,.98), rgba(13,17,25,.98)); border-color: rgba(139,92,246,.16); }
+.card:hover { border-color: rgba(167,139,250,.34); }
+.hero { background: linear-gradient(135deg,#25164b 0%,#171d2d 58%,#101722 100%); border-color: rgba(167,139,250,.28); }
+.hero-bg { opacity:.65; background: radial-gradient(300px 240px at 85% 15%, rgba(167,139,250,.38), transparent 70%), repeating-linear-gradient(115deg,transparent 0 24px,rgba(255,255,255,.025) 24px 25px); }
+.page-h h1,.hero h1 { letter-spacing:.045em; }
+.sec-h h2 { letter-spacing:.09em; }
+.tabbar { background: rgba(8,12,17,.94); border-top-color:rgba(167,139,250,.15); }
+.tabbar a.on { color:#c4b5fd; }
+.tabbar a.on::before { background:linear-gradient(90deg,#8b5cf6,#c4b5fd); }
+.btn.primary { box-shadow:0 7px 22px -10px rgba(139,92,246,.75); }
+
+
+/* TANAMEN RATING 2.0 — Home preview */
+.home-welcome { padding: 3px 2px 12px; }
+.home-welcome .welcome-kicker { color: var(--pu2); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.home-welcome h2 { font: 800 29px/1.05 var(--disp); letter-spacing: .02em; margin: 6px 0; }
+.home-welcome h2 em { color: var(--pu2); font-style: normal; }
+.home-welcome p { color: var(--tx2); font-size: 13px; }
+.hero { border-radius: 22px; background: linear-gradient(145deg,#191522 0%,#11101a 75%); border-color: rgba(167,139,250,.25); box-shadow: 0 14px 36px -24px rgba(139,92,246,.7); }
+.hero-bg { opacity: .38; background: radial-gradient(240px 180px at 90% 15%, rgba(139,92,246,.35), transparent 70%); }
+.hero h1 { font-size: 26px; line-height: 1.05; margin: 8px 0 12px; }
+.hero-mini b { font-size: 24px; }
+.last { border-radius: 20px; }
+.card.list { border-radius: 20px; }
+.sec-h { margin-top: 20px; }
+
+/* TANAMEN RATING 2.0 — clean mobile-first visual layer */
+:root { --pu:#792be8; --pu2:#b58aff; --pu3:#d4b8ff; --pu-d:#4c159d; --bg:#08080b; --card:#141419; --card2:#1b1b22; --line:rgba(255,255,255,.09); --line2:rgba(166,104,255,.3); --r:18px; }
+body { background:radial-gradient(ellipse at 50% -10%,rgba(98,35,168,.14),transparent 40%),var(--bg); }
+.topbar { background:rgba(8,8,11,.88); border-bottom-color:rgba(255,255,255,.06); }
+.card { background:linear-gradient(180deg,#16161b,#111116); box-shadow:0 10px 24px rgba(0,0,0,.12); border-color:rgba(255,255,255,.07); }
+.hero { background:linear-gradient(135deg,#211333,#15121b 60%,#111116); border-color:rgba(157,82,255,.24); }
+.hero-bg { opacity:.28; background:radial-gradient(240px 160px at 90% 15%,rgba(160,90,255,.25),transparent 70%); }
+.home-welcome h2 { letter-spacing:-.03em; }
+.podium { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch; }
+.podium-item { display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px; padding:14px 7px; border:1px solid rgba(255,255,255,.08); border-radius:17px; background:linear-gradient(180deg,#18151f,#111116); min-width:0; position:relative; }
+.podium-item.p1 { border-color:rgba(180,120,255,.45); background:linear-gradient(180deg,rgba(115,43,198,.22),#111116); }
+.podium-rank { font-size:11px; font-weight:800; color:var(--pu3); }
+.podium-item b { font-size:12px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.podium-item small { color:var(--tx3); font-size:10px; }
+.podium-crown { color:var(--pu3); font-size:17px; }
+.hall-link { display:flex!important; align-items:center; gap:12px; padding:16px; }
+.hall-link>span:nth-child(2) { display:flex; flex-direction:column; flex:1; gap:3px; }
+.hall-link small { color:var(--tx3); }
+.hall-icon { display:grid; place-items:center; width:42px;height:42px;border-radius:13px;background:rgba(139,92,246,.13);color:var(--pu3);font-size:23px; }
+.hall-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.hall-card { margin:0; min-height:132px; }
+.hall-card>span { font-size:23px; color:var(--pu3); }
+.hall-card h3 { margin:8px 0; font-size:14px; }
+.hall-card div { font-size:12px; line-height:1.9; color:var(--tx2); }
+.season-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 10px; border-bottom:1px solid var(--line); }
+.season-row:last-child { border-bottom:0; }
+.season-row span { color:var(--tx3); font-size:12px; }
+.season-row strong { color:var(--pu3); }
+.season-card h2 { font-size:22px; margin:8px 0; }
+.fld span small { color:var(--tx3); font-weight:400; }
+@media(max-width:390px){.podium{gap:5px}.podium-item{padding:11px 5px}.podium-item b{font-size:11px}.hall-grid{gap:8px}}
+.tr-mark { font-family:var(--disp); font-weight:900; letter-spacing:-.08em; color:#fff; background:linear-gradient(135deg,#7c2ce8,#5516aa); border-radius:12px; width:38px;height:38px;display:grid;place-items:center; font-size:17px; box-shadow:0 0 0 1px rgba(188,135,255,.25); }
+
+/* ===== TANAMEN RATING 2.0 redesign layer ===== */
+:root{--bg:#07070b;--bg2:#101014;--card:#15151b;--card2:#202027;--line:#292932;--line2:#393943;--pu:#8b5cf6;--pu2:#a78bfa;--pu3:#c4b5fd;--r:20px;--rs:14px;--shadow:0 12px 32px -18px rgba(0,0,0,.8)}
+body{background-color:var(--bg);background-image:radial-gradient(850px 360px at 85% -100px,rgba(124,58,237,.18),transparent 65%),radial-gradient(650px 330px at -20% 5%,rgba(139,92,246,.08),transparent 68%)}
+.topbar{background:rgba(7,7,11,.88);border-bottom-color:rgba(167,139,250,.16);padding-top:calc(12px + var(--safe-t));padding-bottom:12px}
+.lg-mark{border-radius:10px;background:#09090d;color:#a78bfa;border:1px solid #6d28d9;box-shadow:none;font-weight:900;letter-spacing:-.08em}.lg-mark:after{content:''}
+.lg-t b{letter-spacing:.11em}.lg-t i{letter-spacing:.42em}
+#view{padding-top:20px}.card{background:linear-gradient(180deg,#17171e,#111116);border-color:#292932;border-radius:20px;box-shadow:0 10px 24px -20px #000}.sec-h{margin-top:26px}.sec-h h2{letter-spacing:.09em}.hero{overflow:hidden;border-color:rgba(139,92,246,.3);background:linear-gradient(130deg,#17151e,#0f0e14 72%)}.hero-bg{opacity:.35}.home-welcome{padding:10px 2px 18px}.welcome-kicker{display:block;color:#9b8cbf;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.home-welcome h2{font:800 31px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em;margin-top:8px}.home-welcome h2 em{font-style:normal;color:var(--pu2)}.home-welcome p{font-size:13px;color:var(--tx2);margin-top:6px}.hero h1{font-size:34px}.hero-mini span{background:#1b1922;border:1px solid #2a2734;border-radius:12px;padding:8px 11px}.hero-g{filter:saturate(1.1)}
+.podium{gap:8px}.podium-item{border-radius:18px;border:1px solid #292932;background:linear-gradient(180deg,#191821,#101015);padding:14px 6px}.podium-item.p1{border-color:rgba(167,139,250,.5);transform:translateY(-4px)}.podium-rank{color:var(--pu2)}.hall-link{background:linear-gradient(120deg,rgba(109,40,217,.16),#14131a);border-color:rgba(139,92,246,.25)}.tabbar{background:rgba(8,8,12,.94);border-top-color:rgba(139,92,246,.18)}.tabbar-in{height:68px}.tabbar a{font-size:11px}.tabbar a.on{color:#c4b5fd}.tabbar a.on::before{width:34px;background:linear-gradient(90deg,#7c3aed,#c4b5fd);height:3px;box-shadow:0 0 12px rgba(139,92,246,.4)}
+.btn.primary{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 6px 20px -12px #a78bfa}.btn{border-radius:14px}.btn.ghost{background:#201e27;border-color:#32313b}.lrow{padding:12px 9px}.lrow.me{border:1px solid rgba(139,92,246,.22);background:rgba(139,92,246,.08)}.mcard{background:linear-gradient(180deg,#17171e,#111116)}.mc-score{padding:16px 0}.st-open{background:rgba(139,92,246,.14);color:#c4b5fd}.st-open i{background:#a78bfa}.rpill{border-radius:10px}.top{background:linear-gradient(145deg,#191720,#121117)}.top-l{letter-spacing:.12em}.roster{padding:10px}.ro-h h3{letter-spacing:.1em}.formrow .card{border-radius:16px}.page-h h1{letter-spacing:.05em}.chart{border-radius:14px}.empty{padding:28px 14px}.modal{border:1px solid #34313e}.tabbar a:active,.btn:active{transform:scale(.97)}
+@media(min-width:560px){#shell{box-shadow:0 0 80px rgba(0,0,0,.35)}}

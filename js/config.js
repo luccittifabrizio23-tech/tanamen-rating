@@ -12,4 +12,5 @@ window.TANAMEN_CONFIG = {
   SUPABASE_URL:'https://ymsuqimnzmqcgpooazcp.supabase.co' ,
   SUPABASE_ANON_KEY:'sb_publishable_zDbBCgRST7b3a5mM91Smbg_wJppW3mq' ,
   TEAM_NAME: 'TANAMEN',
+  VAPID_PUBLIC_KEY: "BDs9iK6anvNqGhh6Qz39NIXY-Bi4CyNVfKujV7QfUQVyMD3EvRY9dNQAB8dUNXUDO9j-kqzFgXPx_4mStC_ibCQ"
 };

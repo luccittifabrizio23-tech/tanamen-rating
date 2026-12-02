@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "web-push": "^4.0.0"
+  }
+}

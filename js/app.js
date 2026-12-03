@@ -14,7 +14,7 @@
   /* ---------- Stato ---------- */
   const S = {
     user: null, players: [], matches: [], allRows: [], rows: [], sMatches: [], lb: null, statsById: {},
-    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0,
+    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [],
   };
   const pref = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -31,10 +31,21 @@
   let _i = 0;
   let thursdayMode = false;
   let thursdayPoll = null;
+  let thursdaySyncBusy = false;
+  let lastThursdayMode = null;
+  let thursdayDraft = null;
+  let dashboardStandingTab = 'general';
   const rise = () => `style="--i:${_i++}"`;
 
   function applyThursdayMode() {
+    if (lastThursdayMode !== !!thursdayMode) {
+      document.body.classList.remove('theme-shift'); void document.body.offsetWidth; document.body.classList.add('theme-shift');
+      window.setTimeout(() => document.body.classList.remove('theme-shift'), 850);
+      lastThursdayMode = !!thursdayMode;
+    }
     document.body.classList.toggle('thursday-mode', !!thursdayMode);
+    const welcomeSubtitle = $('.welcome-subtitle');
+    if (welcomeSubtitle) welcomeSubtitle.textContent = thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.';
     const toggle = $('#thursday-toggle');
     if (toggle) {
       toggle.setAttribute('aria-pressed', thursdayMode ? 'true' : 'false');
@@ -43,8 +54,24 @@
     }
   }
   async function syncThursdayMode() {
-    try { thursdayMode = !!(await Store.getThursdayMode()); applyThursdayMode(); }
+    if (thursdaySyncBusy) return;
+    thursdaySyncBusy = true;
+    try {
+      const next = !!(await Store.getThursdayMode());
+      let changed = next !== thursdayMode;
+      if (changed) { thursdayMode = next; applyThursdayMode(); }
+      if (next) {
+        try {
+          const standings = await Store.getThursdayStandings();
+          if (JSON.stringify(standings) !== JSON.stringify(S.thursdayStandings)) {
+            S.thursdayStandings = standings; thursdayDraft = null; changed = true;
+          }
+        } catch (_) { /* La migrazione della classifica può non essere ancora stata eseguita. */ }
+      }
+      if (changed && S.user) route();
+    }
     catch (e) { /* Il tema resta invariato se la tabella non è stata ancora configurata. */ }
+    finally { thursdaySyncBusy = false; }
   }
   function startThursdaySync() {
     if (thursdayPoll) clearInterval(thursdayPoll);
@@ -145,6 +172,20 @@
       ${rest ? `<ul class="top-rest">${rest}</ul>` : ''}</a>`;
   }
 
+  function renderThursdayDashboard() {
+    const totals = new Map(S.players.map(p => [p.id, { goals: 0, assists: 0 }]));
+    S.matches.filter(m => m.thursdayModeAtCreation && m.status !== 'bozza').forEach(m => (m.participants || []).forEach(p => {
+      const t = totals.get(p.playerId); if (t) { t.goals += Number(p.goals) || 0; t.assists += Number(p.assists) || 0; }
+    }));
+    const byId = new Map(S.players.map(p => [p.id, p]));
+    const saved = (S.thursdayStandings || []).filter(id => byId.has(id));
+    const order = [...saved, ...S.players.map(p => p.id).filter(id => !saved.includes(id))];
+    return order.slice(0, 8).map((id, i) => {
+      const p = byId.get(id), t = totals.get(id) || { goals: 0, assists: 0 };
+      return `<div class="thursday-home-row"><span class="rank ${i < 3 ? `r${i+1}` : ''}">${i+1}</span>${avatar(p, 32)}<b>${esc(p.name)}</b><small>⚽ ${t.goals} · ➶ ${t.assists}</small></div>`;
+    }).join('') || empty('trophy', 'Nessun giocatore');
+  }
+
   function viewHome() {
     _i = 0;
     const lb = S.lb, me = myId() ? S.statsById[myId()] : null;
@@ -165,7 +206,7 @@
       gatto: { emoji: '😸' }, tapiro: { emoji: '🧢', captain: true }, mike: { emoji: '⚡️' }
     };
     const welcomeMark = welcomeMarks[welcomeKey] || { emoji: '⚽' };
-    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em> <span class="welcome-emoji" aria-hidden="true">${welcomeMark.emoji}</span>${welcomeMark.captain ? '<span class="captain-tag"><span aria-hidden="true">C</span> CAPITANO</span>' : ''}</h2><p>La tua squadra. I tuoi voti. Le tue statistiche.</p></div>`;
+    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em> <span class="welcome-emoji" aria-hidden="true">${welcomeMark.emoji}</span>${welcomeMark.captain ? "<span class='captain-tag'><span aria-hidden='true'>C</span> CAPITANO</span>" : ''}</h2><p class="welcome-subtitle">${thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.'}</p></div>`;
 
     h += `<section class="card hero" ${rise()}><div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-l"><span class="eyebrow">${seasonText()}</span>
@@ -189,7 +230,7 @@
         <div class="scoreb"><div class="sb-t"><i class="tdot a"></i>${esc(last.teamA)}</div>
           <div class="sb-s"><b>${last.scoreA ?? '–'}</b><span>–</span><b>${last.scoreB ?? '–'}</b></div>
           <div class="sb-t r">${esc(last.teamB)}<i class="tdot b"></i></div></div>
-        ${mp ? `<a class="mvp" href="#/giocatore/${mp.id}">${avatar(mp, 52, 'ring')}
+        ${mp ? `<a class="mvp mvp-reveal" href="#/giocatore/${mp.id}">${avatar(mp, 52, 'ring')}
           <span class="mvp-n"><b>${esc(mp.name)} <span class="mvp-l">${ic('trophy', 13)} MVP</span></b><small>${mv.goals} gol · ${mv.assists} assist · voto ${f2(mv.voteAvg)}</small></span>${rpill(mv.rating, 2, true)}</a>` : ''}
         <a class="btn ghost block" href="#/partita/${last.id}">Dettagli partita${ic('chev', 14)}</a></section>`;
     } else {
@@ -205,8 +246,14 @@
       h += `<div class="podium">${podium.map((s, i) => `<a class="podium-item p${i+1}" href="#/giocatore/${s.player.id}">${i===0?'<span class="podium-crown">♛</span>':''}<span class="podium-rank">${i+1}</span>${avatar(s.player, 48, 'ring')}<b>${esc(s.player.name)}</b>${rpill(s.avgRating,2)}<small>${s.ratedGames} valutate</small></a>`).join('')}</div>`;
     }
     h += `<a class="card hall-link" href="#/hall"><span class="hall-icon">♜</span><span><b>Hall of Fame</b><small>Record, MVP e storia del Tanamen</small></span>${ic('chev',16)}</a>`;
-    h += section('Classifica generale', more('#/classifiche'));
-    h += `<div class="card list">${lb.byRating.slice(0, 8).map((s, i) => lrow(s, i + 1)).join('') || empty('users', 'Nessun giocatore')}</div>`;
+    const showingThursday = dashboardStandingTab === 'thursday';
+    h += `<section class="dashboard-standings">
+      <div class="dashboard-standing-switch" role="group" aria-label="Scegli classifica">
+        <button type="button" class="standing-switch-btn ${!showingThursday ? 'is-active' : ''}" data-act="dashboard-standing" data-kind="general" aria-pressed="${!showingThursday}">Classifica generale</button>
+        <button type="button" class="standing-switch-btn ${showingThursday ? 'is-active' : ''}" data-act="dashboard-standing" data-kind="thursday" aria-pressed="${showingThursday}">Classifica Giovedì</button>
+      </div>
+      <section class="standing-panel">${section(showingThursday ? 'Classifica Giovedì' : 'Classifica generale', more(showingThursday ? '#/classifiche/thursday' : '#/classifiche'))}<div class="card list">${showingThursday ? renderThursdayDashboard() : (lb.byRating.slice(0, 8).map((s, i) => lrow(s, i + 1)).join('') || empty('users', 'Nessun giocatore'))}</div></section>
+    </section>`;
 
     const fm = lb.form.slice(0, 3);
     if (fm.length) {
@@ -280,7 +327,7 @@
         <div class="vchips" role="radiogroup" aria-label="Voto per ${esc(p.name)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
           `<button type="button" class="vc ${sel === n ? 'on ' + rcls(n) : ''}" data-act="vote-pick" data-p="${p.id}" data-v="${n}" role="radio" aria-checked="${sel === n}" aria-label="${n}">${n}</button>`).join('')}</div></div>`;
     }).join('');
-    return `<div class="vote-h">${ic('vote', 22)}<div><h3>Vota i tuoi compagni</h3><p>Voto anonimo da 1 a 10. Non puoi votare te stesso e, una volta inviati, i voti non si possono più modificare.</p></div></div>
+    return `<div class="vote-h">${ic('vote', 22)}<div><h3>Vota i tuoi compagni</h3><p>Assegna a ogni compagno un voto da 1 a 10 in base alla prestazione della partita. 1–4: sotto tono · 5–6: nella media · 7–8: ottima · 9–10: straordinaria.</p><p class="vote-rules">I voti sono anonimi: non puoi votare te stesso e non puoi modificarli dopo aver premuto <b>Invia voti</b>. L’amministratore vede chi ha votato, ma non i singoli voti prima della chiusura.</p></div></div>
       ${rows}<div class="vote-f"><span class="vote-c"><b>${done}</b>/${others.length} votati</span>
       <button class="btn primary" data-act="vote-submit" ${done < others.length ? 'disabled' : ''}>Invia voti</button></div>`;
   }
@@ -399,7 +446,7 @@
     const btn = $('[data-act="f-save"]'); if (btn) btn.disabled = true;
     try {
       const id = await Store.saveMatch({
-        id: f.id, date: f.date, place: f.place.trim(), teamA: f.teamA.trim() || 'TANAMEN', teamB: f.teamB.trim(),
+        id: f.id, thursdayModeAtCreation: f.id ? undefined : !!thursdayMode, date: f.date, place: f.place.trim(), teamA: f.teamA.trim() || 'TANAMEN', teamB: f.teamB.trim(),
         scoreA: f.teamB.trim() ? f.scoreA : null, scoreB: f.teamB.trim() ? f.scoreB : null, notes: f.notes.trim(), status: f.id ? undefined : (f.openNow ? 'aperta' : 'bozza'), participants: parts,
       });
       await reload();
@@ -413,17 +460,47 @@
      CLASSIFICHE
      ====================================================================== */
   const LB_TABS = [['rating', 'Rating'], ['scorers', 'Marcatori'], ['assists', 'Assist'], ['mvp', 'MVP'], ['best', 'Top partita'], ['form', 'Forma']];
+  const visibleLbTabs = () => thursdayMode ? [...LB_TABS, ['thursday', 'Giovedì']] : LB_TABS;
 
   function rk(rank, p, sub, bar, value, href, extra = '') {
     return `<a class="rk" href="${href}" ${rise()}><span class="rank ${rank <= 3 ? 'r' + rank : ''}">${rank}</span>${avatar(p, 38)}
       <span class="rk-m"><b>${esc(p.name)}${p.id === myId() ? '<em>tu</em>' : ''}</b><small>${sub}</small><span class="rk-bar"><i style="width:${Math.max(4, Math.min(100, bar)).toFixed(0)}%"></i></span></span>${extra}<span class="rk-v">${value}</span></a>`;
   }
 
+  function thursdayPlayerTotals(playerId) {
+    const totals = { goals: 0, assists: 0 };
+    S.matches.filter(m => m.thursdayModeAtCreation && m.status !== 'bozza').forEach(m => (m.participants || []).forEach(p => {
+      if (p.playerId === playerId) { totals.goals += Number(p.goals) || 0; totals.assists += Number(p.assists) || 0; }
+    }));
+    return totals;
+  }
+
+  function viewThursdayLb() {
+    const byId = new Map(S.players.map(p => [p.id, p]));
+    const fallback = S.lb.byRating.map(s => s.player.id);
+    const order = (thursdayDraft || S.thursdayStandings || []).filter(id => byId.has(id));
+    const fullOrder = [...order, ...fallback.filter(id => !order.includes(id))];
+    const rows = fullOrder.map((id, i) => {
+      const p = byId.get(id);
+      return `<div class="thursday-rank-row">
+        <span class="rank ${i < 3 ? `r${i + 1}` : ''}">${i + 1}</span>${avatar(p, 40)}
+        <span class="thursday-rank-name"><b>${esc(p.name)}</b><small>${p.jerseyNumber != null ? `#${p.jerseyNumber} · ` : ''}${thursdayPlayerTotals(p.id).goals} gol · ${thursdayPlayerTotals(p.id).assists} assist</small></span>
+        ${isAdmin() ? `<span class="thursday-rank-tools"><button class="icon-btn" data-act="thursday-move" data-index="${i}" data-dir="-1" aria-label="Sposta ${esc(p.name)} su" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-act="thursday-move" data-index="${i}" data-dir="1" aria-label="Sposta ${esc(p.name)} giù" ${i === fullOrder.length - 1 ? 'disabled' : ''}>↓</button></span>` : ''}
+      </div>`;
+    }).join('');
+    return `<div class="page-h"><h1>Classifiche</h1></div>
+      <div class="tabs" role="tablist">${visibleLbTabs().map(([k,l]) => `<a role="tab" aria-selected="${k === 'thursday'}" class="${k === 'thursday' ? 'on' : ''}" href="#/classifiche/${k}">${l}</a>`).join('')}</div>
+      <div class="lb-h"><h2>Classifica del Giovedì</h2><p>Classifica speciale della modalità Giovedì. Tutti possono consultarla; solo l’amministratore può modificarne l’ordine.</p></div>
+      <div class="card list thursday-rank-list">${rows || empty('trophy','Nessun giocatore disponibile')}
+      ${isAdmin() ? `<div class="thursday-rank-footer"><small>Usa le frecce per riordinare, poi salva.</small><button class="btn primary" data-act="thursday-save">Salva classifica</button></div>` : ''}</div>`;
+  }
+
   function viewLb(tab) {
     _i = 0;
-    if (!LB_TABS.some(t => t[0] === tab)) tab = 'rating';
+    if (!visibleLbTabs().some(t => t[0] === tab)) tab = 'rating';
     const lb = S.lb;
     let title, desc, body = '';
+    if (tab === 'thursday') return viewThursdayLb();
     if (tab === 'rating') {
       title = 'Rating medio'; desc = `Media dei rating di tutte le partite · ${seasonText()}. «provv.» = meno di ${R.CFG.MIN_GAMES} partite valutate.`;
       const it = lb.byRating.filter(s => s.avgRating != null);
@@ -446,7 +523,7 @@
         `${rpill(s.formAvg, 2)}<small class="dl ${s.formDelta >= 0 ? 'up' : 'down'}">${s.formDelta >= 0 ? '▲' : '▼'} ${f2(Math.abs(s.formDelta))}</small>`, '#/giocatore/' + s.player.id, `<span class="lspark">${spark(s.last5)}</span>`)).join('');
     }
     return `<div class="page-h"><h1>Classifiche</h1></div>
-      <div class="tabs" role="tablist">${LB_TABS.map(([k, l]) => `<a role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" href="#/classifiche/${k}">${l}</a>`).join('')}</div>
+      <div class="tabs" role="tablist">${visibleLbTabs().map(([k, l]) => `<a role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" href="#/classifiche/${k}">${l}</a>`).join('')}</div>
       <div class="lb-h"><h2>${title}</h2><p>${desc}</p></div>
       <div class="card list rk-list">${body || empty('chart', 'Nessun dato per ' + seasonText().toLowerCase(), 'Compare quando ci sono partite con votazioni chiuse.')}</div>`;
   }
@@ -460,10 +537,12 @@
       <div class="pgrid">${S.lb.byRating.map((s, idx) => {
         const p = s.player;
         const isCaptain = String(p.name || '').trim().toLowerCase() === 'tapiro';
-        return `<a class="card pcard ${p.id === myId() ? 'me' : ''} ${isCaptain ? 'captain-card' : ''}" href="#/giocatore/${p.id}" ${rise()}>
+        const isFounder = !!p.isAdmin && String(p.name || '').trim().toLowerCase() === 'condor';
+        return `<a class="card pcard ${p.id === myId() ? 'me' : ''} ${isCaptain ? 'captain-card' : ''} ${isFounder ? 'founder-card' : ''}" href="#/giocatore/${p.id}" ${rise()}>
           <span class="pcard-rank">${idx === 0 ? '✦' : `#${idx + 1}`}</span>
-          <span class="pcard-avatar-wrap">${avatar(p, 68, 'ring')}<span class="pcard-status" aria-hidden="true"></span></span>
-          <b>${esc(p.name)}</b>
+          <span class="pcard-avatar-wrap">${avatar(p, 68, isFounder ? 'ring founder-avatar' : 'ring')}<span class="pcard-status" aria-hidden="true"></span></span>
+          <b>${p.jerseyNumber != null ? `<span class="jersey-number">#${p.jerseyNumber}</span> ` : ''}${esc(p.name)}</b>
+          ${isFounder ? '<span class="founder-badge">✦ FONDATORE · ADMIN</span>' : ''}
           ${isCaptain ? '<span class="pc-captain">🧢 CAPITANO</span>' : ''}
           <span class="pc-b">${U.badgeIcons(S.lb.badges[p.id]) || '&nbsp;'}</span>
           ${s.avgRating != null ? rpill(s.avgRating, 2, true) : '<span class="rpill big r-none">–</span>'}
@@ -478,6 +557,7 @@
     if (!p) return notFound('Giocatore non trovato');
     const st = s || R.playerSummary(id, []);
     const rank = S.lb.byRating.findIndex(x => x.player.id === id) + 1;
+    const isFounder = !!p.isAdmin && String(p.name || '').trim().toLowerCase() === 'condor';
     const hist = st.history || [];
     const chrono = hist.slice().reverse();
     const ratedChrono = chrono.filter(r => r.rating != null);
@@ -485,10 +565,11 @@
 
     let h = `<a class="back" href="#/giocatori">${ic('back', 16)}Giocatori</a>
       <section class="card phead" ${rise()}><div class="ph-bg" aria-hidden="true"></div>${avatar(p, 84, 'ring')}
-        <div class="ph-t"><h1>${esc(p.name)}${p.id === myId() ? '<em>tu</em>' : ''}</h1>
+        <div class="ph-t"><h1>${p.jerseyNumber != null ? `<span class="jersey-number">#${p.jerseyNumber}</span> ` : ''}${esc(p.name)}${p.id === myId() ? '<em>tu</em>' : ''}</h1>
           <span class="muted-s">${seasonText()}${rank && st.avgRating != null ? ` · #${rank} in classifica` : ''}</span>
-          <div class="chips">${U.badgeChips(S.lb.badges[p.id])}${!p.active ? '<span class="chip">Non attivo</span>' : ''}</div></div>
-        ${st.avgRating != null ? `<div class="ph-r">${rpill(st.avgRating, 2, true)}<small>media</small></div>` : ''}</section>`;
+          <div class="chips">${isFounder ? '<span class="founder-badge">✦ FONDATORE · ADMIN</span>' : ''}${U.badgeChips(S.lb.badges[p.id])}${!p.active ? '<span class="chip">Non attivo</span>' : ''}</div></div>
+        ${st.avgRating != null ? `<div class="ph-r">${rpill(st.avgRating, 2, true)}<small>media</small></div>` : ''}</section>
+      <a class="btn ghost block compare-cta" href="#/confronto/${p.id}">⚔️ Confronta con un compagno</a>`;
 
     h += `<div class="tiles">${tile('Presenze', `<span data-count="${st.games}">${st.games}</span>`, `${st.wins}V · ${st.draws}N · ${st.losses}P`)}
       ${tile('Gol', `<span data-count="${st.goals}">${st.goals}</span>`, `${f2(st.goalsPerGame)} a partita`)}
@@ -526,6 +607,16 @@
       ${r.mvp ? `<span class="mvp-tag">${ic('trophy', 12)}</span>` : ''}
       ${r.rating != null ? rpill(r.rating, 2) : '<span class="rpill r-none">…</span>'}</a>`).join('') || empty('cal', 'Nessuna partita in questa stagione')}</div>`;
     return h;
+  }
+
+  function viewComparison(id, otherId) {
+    const a = P(id), b = P(otherId);
+    if (!a) return notFound('Giocatore non trovato');
+    const choices = S.players.filter(p => p.id !== a.id);
+    if (!b) return `<a class="back" href="#/giocatori">${ic('back',16)}Giocatori</a><div class="page-h"><h1>Confronto giocatori</h1></div><div class="card compare-picker"><h2>Con chi vuoi confrontare ${esc(a.name)}?</h2><div class="compare-pick-grid">${choices.map(p=>`<a class="compare-pick" href="#/confronto/${a.id}/${p.id}">${avatar(p,44)}<b>${esc(p.name)}</b>${p.jerseyNumber!=null?`<small>#${p.jerseyNumber}</small>`:''}</a>`).join('')}</div></div>`;
+    const sa = S.statsById[a.id] || R.playerSummary(a.id, []), sb = S.statsById[b.id] || R.playerSummary(b.id, []);
+    const metrics = [['Rating medio',sa.avgRating,sb.avgRating],['Presenze',sa.games,sb.games],['Gol',sa.goals,sb.goals],['Assist',sa.assists,sb.assists],['MVP',sa.mvps,sb.mvps],['Forma',sa.formAvg,sb.formAvg]];
+    return `<a class="back" href="#/confronto/${a.id}">${ic('back',16)}Cambia confronto</a><div class="page-h"><h1>Faccia a faccia</h1></div><div class="card compare-head"><div>${avatar(a,64,'ring')}<b>${esc(a.name)}</b><small>${a.jerseyNumber!=null?'#'+a.jerseyNumber:'Numero non assegnato'}</small></div><span class="compare-vs">VS</span><div>${avatar(b,64,'ring')}<b>${esc(b.name)}</b><small>${b.jerseyNumber!=null?'#'+b.jerseyNumber:'Numero non assegnato'}</small></div></div><div class="card compare-stats">${metrics.map(([label,x,y])=>{const nx=Number(x)||0,ny=Number(y)||0;return `<div class="compare-stat"><span>${label}</span><b class="${nx>ny?'compare-lead':''}">${x==null?'—':f2(x)}</b><div class="compare-bars"><i style="--v:${Math.max(3,Math.min(100,nx/(Math.max(nx,ny,1))*100))}%"></i><i style="--v:${Math.max(3,Math.min(100,ny/(Math.max(nx,ny,1))*100))}%"></i></div><b class="${ny>nx?'compare-lead':''}">${y==null?'—':f2(y)}</b></div>`}).join('')}</div><a class="btn ghost block" href="#/confronto/${b.id}/${a.id}">Inverti giocatori</a>`;
   }
 
   function viewHall() {
@@ -568,8 +659,8 @@
       return `<div class="prow"><div class="pr-t">${avatar(p, 38)}<span class="pr-n"><b>${esc(p.name)}</b>
           <small>${p.isAdmin ? 'Amministratore' : 'Giocatore'}${p.active ? '' : ' · non attivo'}${DEMO ? '' : p.claimed ? ' · account collegato' : ' · non ancora registrato'}</small></span></div>
         ${!DEMO && !p.claimed && inv ? `<div class="invite"><small>Codice invito</small><code>${esc(inv)}</code><button class="btn sm ghost icon" data-act="p-copy" data-code="${esc(inv)}" aria-label="Copia">${ic('copy', 15)}</button><button class="btn sm ghost" data-act="p-regen" data-id="${p.id}">Nuovo</button></div>` : ''}
-        <div class="pr-a"><button class="btn sm ghost" data-act="p-rename" data-id="${p.id}">Rinomina</button>
-          <button class="btn sm ghost" data-act="p-active" data-id="${p.id}">${p.active ? 'Disattiva' : 'Riattiva'}</button>
+        <div class="pr-a"><button class="btn sm ghost" data-act="p-number" data-id="${p.id}">Maglia ${p.jerseyNumber == null ? '—' : '#' + p.jerseyNumber}</button><button class="btn sm ghost" data-act="p-rename" data-id="${p.id}">Rinomina</button>
+          <button class="btn sm ghost" data-act="p-active" data-id="${p.id}">${p.active ? 'Rimuovi dalla squadra' : 'Riaggiungi alla squadra'}</button>
           <button class="btn sm ghost" data-act="p-admin" data-id="${p.id}">${p.isAdmin ? 'Togli admin' : 'Rendi admin'}</button>
           ${!DEMO && p.claimed ? `<button class="btn sm danger-g" data-act="p-unlink" data-id="${p.id}">Scollega</button>` : ''}</div></div>`;
     }).join('')}</div>
@@ -651,6 +742,7 @@
     } else if (a === 'classifiche') { tab = 'lb'; html = viewLb(b); }
     else if (a === 'giocatori') { tab = 'players'; html = viewPlayers(); }
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
+    else if (a === 'confronto') { tab = 'players'; html = viewComparison(b, c); }
     else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
     else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
     else if (a === 'admin') { tab = 'admin'; html = viewAdmin(); }
@@ -668,7 +760,7 @@
   async function showApp() {
     $('#gate').hidden = true; $('#shell').hidden = false;
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
-    try { await reload(); } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
+    try { await reload(); try { S.thursdayStandings = await Store.getThursdayStandings(); } catch (_) { S.thursdayStandings = []; } } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
     if (isAdmin() && !DEMO) { try { S.invites = await Store.getInvites(); } catch (e) { S.invites = {}; } }
     startThursdaySync();
     if (S.season === 'all' && !S.firstLoad) {
@@ -694,6 +786,24 @@
   let accountMenuModal = null;
   const ACT = {
     refresh: async () => { await showApp(); },
+    'thursday-move': el => {
+      if (!isAdmin()) return toast('Solo l’amministratore può modificare questa classifica.', 'err');
+      const order = (thursdayDraft || S.thursdayStandings || S.lb.byRating.map(s => s.player.id)).slice();
+      const i = Number(el.dataset.index), j = i + Number(el.dataset.dir);
+      if (j < 0 || j >= order.length) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      thursdayDraft = order; route._keep = true; route();
+    },
+    'thursday-save': async () => {
+      if (!isAdmin()) return toast('Solo l’amministratore può modificare questa classifica.', 'err');
+      try {
+        const order = (thursdayDraft || S.thursdayStandings || S.lb.byRating.map(s => s.player.id)).slice();
+        await Store.setThursdayStandings(order);
+        S.thursdayStandings = order; thursdayDraft = null; route._keep = true; route();
+        toast('Classifica del Giovedì salvata');
+      } catch (e) { toast(e.message || 'Impossibile salvare la classifica', 'err'); }
+    },
+    'dashboard-standing': el => { dashboardStandingTab = el.dataset.kind === 'thursday' ? 'thursday' : 'general'; route._keep = true; route(); },
     'thursday-toggle': async el => {
       if (!isAdmin()) return toast('Solo l’amministratore può cambiare la modalità.', 'err');
       el.disabled = true;
@@ -710,8 +820,8 @@
       const m = modal({
         title: me ? me.name : 'Account', sheet: true,
         html: `<div class="menu">${S.user.email ? `<p class="muted-s">${esc(S.user.email)}</p>` : ''}
-          ${me ? `<a class="mi" href="#/giocatore/${me.id}" data-x>${ic('user', 18)}Il mio profilo</a><button class="mi" data-act="avatar-pick">${ic('image',18)}${me.avatar_url ? 'Cambia foto profilo' : 'Carica foto profilo'}</button><button class="mi" data-act="avatar-remove" ${me.avatar_url ? '' : 'disabled'}>${ic('x-circle',18)}Rimuovi foto</button><input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>` : ''}
-          <button class="mi" data-act="push-enable" data-x>${ic('bell', 18)}Attiva notifiche</button><button class="mi" data-act="push-test" data-x>${ic('bell', 18)}Test notifiche</button><button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
+          ${me ? `<a class="mi" href="#/giocatore/${me.id}" data-x>${ic('user', 18)}Il mio profilo</a><button class="mi" data-act="avatar-pick"><span class="menu-action-icon" aria-hidden="true">📸</span>${me.avatar_url ? 'Cambia foto profilo' : 'Carica foto profilo'}</button><button class="mi" data-act="avatar-remove" ${me.avatar_url ? '' : 'disabled'}><span class="menu-action-icon" aria-hidden="true">❌</span>Rimuovi foto</button><input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>` : ''}
+          <button class="mi" data-act="push-enable" data-x><span class="menu-action-icon" aria-hidden="true">🔈</span>Attiva notifiche</button><button class="mi" data-act="push-test" data-x><span class="menu-action-icon" aria-hidden="true">⚒️</span>Test notifiche</button><button class="mi" data-act="refresh" data-x>${ic('refresh', 18)}Aggiorna dati</button>
           <button class="mi" data-act="logout" data-x>${ic('logout', 18)}${DEMO ? 'Cambia utente' : 'Esci'}</button></div>`,
       });
       accountMenuModal = m;
@@ -841,7 +951,8 @@ toast(err.message || 'Errore notifiche', 'err');
 
     'p-add': async () => { const n = await promptBox('Nuovo giocatore', 'Nome', '', 'Aggiungi'); if (n) { route._keep = true; await run(() => Store.createPlayer(n), 'Giocatore aggiunto'); if (!DEMO) S.invites = await Store.getInvites(); route(); } },
     'p-rename': async el => { const p = P(el.dataset.id); const n = await promptBox('Rinomina giocatore', 'Nome', p.name); if (n) { route._keep = true; run(() => Store.updatePlayer(p.id, { name: n }), 'Nome aggiornato'); } },
-    'p-active': el => { const p = P(el.dataset.id); route._keep = true; run(() => Store.updatePlayer(p.id, { active: !p.active }), p.active ? 'Giocatore disattivato' : 'Giocatore riattivato'); },
+    'p-number': async el => { const p = P(el.dataset.id); const raw = await promptBox('Numero di maglia', 'Inserisci 0–99 oppure lascia vuoto per rimuoverlo', p.jerseyNumber == null ? '' : String(p.jerseyNumber), 'Salva'); if (raw === null) return; const n = raw.trim() === '' ? null : Number(raw); if (n !== null && (!Number.isInteger(n) || n < 0 || n > 99)) { toast('Inserisci un numero da 0 a 99', 'err'); return; } route._keep = true; run(() => Store.updatePlayer(p.id, { jerseyNumber: n }), 'Numero di maglia aggiornato'); },
+    'p-active': async el => { const p = P(el.dataset.id); if (!p) return; const removing = !!p.active; if (removing && !(await confirmBox('Rimuovere dalla squadra?', `${esc(p.name)} non comparirà più tra i giocatori attivi e non sarà selezionabile nelle nuove partite. Le sue partite e statistiche storiche restano salvate; potrai riaggiungerlo in seguito.`, 'Rimuovi'))) return; route._keep = true; run(() => Store.updatePlayer(p.id, { active: !p.active }), removing ? 'Giocatore rimosso dalla squadra' : 'Giocatore riaggiunto alla squadra'); },
     'p-admin': async el => {
       const p = P(el.dataset.id);
       if (await confirmBox(p.isAdmin ? 'Togliere i permessi admin?' : 'Rendere amministratore?', `${esc(p.name)} ${p.isAdmin ? 'non potrà più gestire partite e giocatori.' : 'potrà creare partite, chiudere le votazioni e gestire i giocatori.'}`, 'Conferma')) {

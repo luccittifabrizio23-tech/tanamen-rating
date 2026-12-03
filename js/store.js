@@ -63,7 +63,8 @@
     const poisson = l => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= R(); } while (p > L); return k - 1; };
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-    const players = PLAYER_NAMES.map((n, i) => ({ id: 'p' + (i + 1), name: n, active: true, isAdmin: n === 'Condor', claimed: false }));
+    const jerseySeed = { Condor: 23, Mike: 7, Supino: 7 };
+    const players = PLAYER_NAMES.map((n, i) => ({ id: 'p' + (i + 1), name: n, active: true, isAdmin: n === 'Condor', claimed: false, jerseyNumber: jerseySeed[n] ?? null }));
     const nameOf = id => players.find(p => p.id === id).name;
     const closedDates = ['2026-05-11', '2026-05-18', '2026-05-25', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'];
     const all = closedDates.map(d => [d, 'chiusa']).concat([['2026-11-30', 'aperta']]);
@@ -140,6 +141,16 @@
       if (error) throw new Error(tr(error.message));
       return !!data;
     },
+    async getThursdayStandings() {
+      const { data, error } = await this.sb.rpc('get_thursday_standings');
+      if (error) throw new Error(tr(error.message));
+      return (data || []).map(row => row.player_id);
+    },
+    async setThursdayStandings(order) {
+      const { data, error } = await this.sb.rpc('admin_set_thursday_standings', { p_order: order });
+      if (error) throw new Error(tr(error.message));
+      return data || order;
+    },
 
     async loadAll() { return clone({ players: db.players, matches: db.matches }); },
       async listLoginPlayers() { return clone(db.players.filter(p => p.active)); },
@@ -150,7 +161,7 @@
         const parts = (m.participants || []).map(p => ({ playerId: p.playerId, team: p.team, goals: +p.goals || 0, assists: +p.assists || 0 }));
         let match = m.id ? db.matches.find(x => x.id === m.id) : null;
         if (!match) {
-          match = { id: uid(), status: m.status || 'bozza', closedAt: null, participants: [], ballots: [] };
+          match = { id: uid(), status: m.status || 'bozza', closedAt: null, participants: [], ballots: [], thursdayModeAtCreation: !!m.thursdayModeAtCreation };
           db.matches.push(match);
         } else if (match.ballots.length) {
           const a = match.participants.map(p => p.playerId).sort().join(), b = parts.map(p => p.playerId).sort().join();
@@ -223,6 +234,7 @@
         if (patch.name != null) { const n = patch.name.trim(); if (!n) throw new Error('Nome vuoto'); p.name = n; }
         if (patch.active != null) p.active = !!patch.active;
         if (patch.isAdmin != null) p.isAdmin = !!patch.isAdmin;
+        if (patch.jerseyNumber !== undefined) p.jerseyNumber = patch.jerseyNumber == null ? null : Math.max(0, Math.min(99, Number(patch.jerseyNumber) || 0));
         save();
       },
       async getInvites() { return {}; },
@@ -231,6 +243,15 @@
 
       async getThursdayMode() { return !!(db.thursdayMode); },
       async setThursdayMode(enabled) { needAdmin(); db.thursdayMode = !!enabled; save(); return db.thursdayMode; },
+      async getThursdayStandings() {
+        const ids = Array.isArray(db.thursdayStandings) ? db.thursdayStandings : [];
+        return ids.filter(id => db.players.some(p => p.id === id));
+      },
+      async setThursdayStandings(order) {
+        needAdmin();
+        const valid = [...new Set((order || []).filter(id => db.players.some(p => p.id === id)))];
+        db.thursdayStandings = valid; save(); return valid;
+      },
       async resetDemo() { db = seedDemo(); save(); return user(); },
       async clearMatches() { needAdmin(); db.matches = []; db.votes = []; db.ballots = []; save(); },
     };
@@ -305,15 +326,25 @@
       if (error) throw new Error(tr(error.message));
       return !!data;
     },
+    async getThursdayStandings() {
+      const { data, error } = await this.sb.rpc('get_thursday_standings');
+      if (error) throw new Error(tr(error.message));
+      return (data || []).map(row => row.player_id);
+    },
+    async setThursdayStandings(order) {
+      const { data, error } = await this.sb.rpc('admin_set_thursday_standings', { p_order: order });
+      if (error) throw new Error(tr(error.message));
+      return data || order;
+    },
 
     async loadAll() {
       const q = (t, cols = '*') => this.sb.from(t).select(cols);
-      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,claimed,avatar_url'), q('matches').order('match_date'), q('match_players'), q('vote_ballots')]);
+      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,claimed,avatar_url,jersey_number'), q('matches', '*').order('match_date'), q('match_players'), q('vote_ballots')]);
       for (const r of [p, m, mp, b]) if (r.error) throw new Error(tr(r.error.message));
-      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, claimed: !!x.claimed, avatar_url: x.avatar_url || null }));
+      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, claimed: !!x.claimed, avatar_url: x.avatar_url || null, jerseyNumber: x.jersey_number ?? null }));
       const matches = m.data.map(x => ({
         id: x.id, date: x.match_date, place: x.place || '', teamA: x.team_a, teamB: x.team_b,
-        scoreA: x.score_a, scoreB: x.score_b, notes: x.notes || '', status: x.status, closedAt: x.closed_at,
+        scoreA: x.score_a, scoreB: x.score_b, notes: x.notes || '', status: x.status, closedAt: x.closed_at, thursdayModeAtCreation: !!x.thursday_mode_at_creation,
         participants: [], ballots: [],
       }));
       const byId = Object.fromEntries(matches.map(x => [x.id, x]));
@@ -347,7 +378,7 @@
     },
     createPlayer(name) { return this._rpc('admin_create_player', { p_name: name }); },
     updatePlayer(id, patch) {
-      return this._rpc('admin_update_player', { p_id: id, p_name: patch.name ?? null, p_active: patch.active ?? null, p_is_admin: patch.isAdmin ?? null });
+      return this._rpc('admin_update_player', { p_id: id, p_name: patch.name ?? null, p_active: patch.active ?? null, p_is_admin: patch.isAdmin ?? null, p_jersey_number: patch.jerseyNumber === undefined ? null : (patch.jerseyNumber === null ? -1 : patch.jerseyNumber) });
     },
     async getInvites() {
       const rows = await this._rpc('admin_list_invites', {});

@@ -68,7 +68,7 @@ code { background: var(--card2); border: 1px solid var(--line); border-radius: 6
   padding-bottom: var(--safe-b); background: rgba(13, 11, 24, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid rgba(139, 92, 246, .18);
 }
-.tabbar-in { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 560px; height: var(--tabh); }
+.tabbar-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; max-width: 560px; height: var(--tabh); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--tx3); font-size: 10.5px; font-weight: 600; position: relative; transition: color .2s; }
 .tabbar a.on { color: var(--pu3); }
 .tabbar a.on::before { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 4px 4px; background: var(--pu); box-shadow: 0 2px 12px var(--pu); }
@@ -758,7 +758,7 @@ a:hover .avatar, a:hover .av, button:hover .avatar, button:hover .av { overflow:
 .pcard-rank { position:absolute; top:10px; left:11px; min-width:25px; height:25px; display:grid; place-items:center; border-radius:9px; color:var(--pu2); background:rgba(139,92,246,.12); font:800 11px var(--disp); }
 .pcard-avatar-wrap { position:relative; display:grid; place-items:center; margin:2px 0 3px; }
 .pcard-avatar-wrap .av { width:68px; height:68px; }
-.pcard-status { position:absolute; right:0; bottom:1px; width:13px; height:13px; border:2px solid #171321; border-radius:50%; background:#34d399; box-shadow:0 0 12px rgba(52,211,153,.65); }
+
 .pcard b { font-size:clamp(17px,4.6vw,22px); line-height:1; }
 .pcard .pc-captain { font-size:9px; padding:4px 8px; }
 .pcard .pc-b { min-height:18px; display:flex; justify-content:center; align-items:center; }
@@ -830,13 +830,9 @@ a:hover .avatar, a:hover .av, button:hover .avatar, button:hover .av { overflow:
 .tan-burst.gold { color:#fde68a; font-size:22px; text-shadow:0 0 14px rgba(251,191,36,.9); }
 @keyframes tan-burst-fly { 0%{opacity:0;transform:translate(-50%,-45%) scale(.3) rotate(-12deg)} 22%{opacity:1;transform:translate(-50%,-65%) scale(1.12) rotate(8deg)} 100%{opacity:0;transform:translate(-50%,-155%) scale(.75) rotate(22deg)} }
 
-/* Rare condor fly-by, behind the app surface, around 1.8 sec */
-.condor-cameo { position:fixed; z-index:0; pointer-events:none; right:-20vw; top:22%; font-size:clamp(54px,18vw,112px); opacity:0; filter:drop-shadow(0 0 16px rgba(167,139,250,.38)); animation:tan-condor-flight 1.75s cubic-bezier(.2,.65,.25,1) both; }
-@keyframes tan-condor-flight { 0%{opacity:0;transform:translateX(0) translateY(14px) rotate(14deg) scale(.72)} 12%{opacity:.62} 72%{opacity:.58;transform:translateX(-78vw) translateY(-18px) rotate(-7deg) scale(1)} 100%{opacity:0;transform:translateX(-118vw) translateY(-30px) rotate(-15deg) scale(.84)} }
-
 @media (prefers-reduced-motion:reduce) {
- .welcome-emoji,.captain-tag,.pc-captain,.view-in,.view-in .pcard,.view-in .podium-item,.view-in .rk-list .rk,.view-in .tile,.view-in .badge,.view-in .chip,.pcard:active::after,.mvp,.mvp::after,.podium-item,.tabbar a.tap-pop .ic,.tan-burst,.condor-cameo { animation:none!important; transition:none!important; }
- .tan-burst,.condor-cameo { display:none!important; }
+ .welcome-emoji,.captain-tag,.pc-captain,.view-in,.view-in .pcard,.view-in .podium-item,.view-in .rk-list .rk,.view-in .tile,.view-in .badge,.view-in .chip,.pcard:active::after,.mvp,.mvp::after,.podium-item,.tabbar a.tap-pop .ic,.tan-burst { animation:none!important; transition:none!important; }
+ .tan-burst { display:none!important; }
 }
 
 .view-in .rk-list .rk:nth-child(4){animation-delay:135ms}.view-in .rk-list .rk:nth-child(5){animation-delay:180ms}.view-in .rk-list .rk:nth-child(6){animation-delay:225ms}
@@ -1334,3 +1330,327 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .menu .menu-action-icon { display:inline-flex; align-items:center; justify-content:center; flex:0 0 24px; width:24px; color:#f5c451; filter:sepia(1) saturate(.9) hue-rotate(2deg); font-size:20px; line-height:1; }
 .menu .mi:disabled .menu-action-icon { opacity:.45; }
 @media(max-width:420px) { .standing-switch-btn { font-size:11px; padding:9px 5px; } }
+
+
+/* Clean Sheet e Pallone d'Oro - patch incrementale */
+.clean-sheet-check{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(167,139,250,.22);border-radius:11px;background:rgba(139,92,246,.07);font-size:11px;color:var(--tx2);white-space:nowrap}
+.clean-sheet-check input{accent-color:#a78bfa;width:15px;height:15px;margin:0}
+.clean-sheet-check span{font-size:17px}
+.golden-ball-link{border-color:rgba(234,179,8,.28);background:linear-gradient(120deg,rgba(234,179,8,.09),#14131a)}
+.golden-ball-icon,.pallone-doro-icon{color:#f5c451;filter:drop-shadow(0 0 8px rgba(245,196,81,.35));animation:golden-ball-pulse 2.4s ease-in-out infinite}
+.pallone-doro-card{text-align:center;padding:36px 20px}
+.pallone-doro-icon{display:block;font-size:52px;margin-bottom:12px}
+.pallone-doro-card h2{margin:0 0 8px;font-size:22px}
+.pallone-doro-card p{color:var(--tx2);margin:0}
+@keyframes golden-ball-pulse{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px rgba(245,196,81,.2))}50%{transform:translateY(-3px) scale(1.05);filter:drop-shadow(0 0 12px rgba(245,196,81,.55))}}
+@media(prefers-reduced-motion:reduce){.golden-ball-icon,.pallone-doro-icon{animation:none}}
+
+
+/* Pallone d'Oro: navigazione dedicata e schermata celebrativa */
+.tabbar a[data-tab="pallone"] { color:#bda66e; }
+.tabbar a[data-tab="pallone"].on { color:#ffe7a0; }
+.tabbar a[data-tab="pallone"].on::before { background:linear-gradient(90deg,#9a6b22,#ffe7a0,#9a6b22); box-shadow:0 0 13px rgba(245,196,81,.55); }
+.tab-pallone-icon { display:block; width:25px; height:25px; flex:none; filter:drop-shadow(0 2px 3px rgba(190,130,25,.35)); transform-origin:50% 70%; }
+.tabbar a[data-tab="pallone"].on .tab-pallone-icon { animation:pallone-nav-crown 1.8s ease-in-out infinite; }
+@keyframes pallone-nav-crown { 0%,100%{transform:translateY(0) rotate(-4deg);filter:drop-shadow(0 0 2px rgba(245,196,81,.25))}50%{transform:translateY(-3px) rotate(4deg);filter:drop-shadow(0 0 9px rgba(245,196,81,.8))} }
+.pcard-name { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px; }
+.pcard-player-emoji { display:inline-grid; place-items:center; font-size:20px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+.pallone-epic { position:relative; isolation:isolate; overflow:hidden; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px 18px 20px; margin:4px 0 18px; border:1px solid rgba(232,190,91,.38); border-radius:28px; background:radial-gradient(ellipse at 50% 32%,rgba(139,92,246,.23),transparent 46%),linear-gradient(160deg,#211a32 0%,#111019 58%,#09090e 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 55px rgba(0,0,0,.28); }
+.pallone-epic::before,.pallone-epic::after { content:""; position:absolute; z-index:-1; pointer-events:none; }
+.pallone-epic::before { inset:12px; border:1px solid rgba(245,196,81,.16); border-radius:20px; }
+.pallone-epic::after { width:220px; height:220px; top:12px; border-radius:50%; background:rgba(245,196,81,.08); filter:blur(40px); }
+.pallone-epic-aura { position:absolute; z-index:-1; inset:0; background:repeating-conic-gradient(from 0deg at 50% 29%,transparent 0deg 13deg,rgba(245,196,81,.055) 13.5deg 14deg,transparent 14.5deg 28deg); mask-image:linear-gradient(to bottom,black,transparent 72%); }
+.pallone-epic-trophy { display:block; width:clamp(105px,29vw,140px); height:auto; margin:4px 0 10px; filter:drop-shadow(0 8px 18px rgba(245,196,81,.28)); animation:pallone-trophy-float 3s ease-in-out infinite; }
+@keyframes pallone-trophy-float { 0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)} }
+.pallone-epic-kicker { color:#d7c08c; font-size:10px; font-weight:800; letter-spacing:.22em; }
+.pallone-epic h2 { margin:8px 0 6px; font-family:'Barlow Condensed',Impact,sans-serif; font-size:clamp(34px,9vw,48px); line-height:.9; letter-spacing:.055em; font-weight:800; color:#fff5d8; text-shadow:0 3px 0 #80602d,0 8px 24px rgba(0,0,0,.45); }
+.pallone-epic h2 span { color:#f4c96b; }
+.pallone-epic-rule { display:flex; align-items:center; gap:10px; width:min(220px,90%); margin:10px 0; color:#f5d17c; }
+.pallone-epic-rule i { height:1px; flex:1; background:linear-gradient(90deg,transparent,rgba(245,209,124,.8)); }
+.pallone-epic-rule i:last-child { transform:scaleX(-1); }
+.pallone-epic-rule b { font-size:14px; }
+.pallone-epic-status { display:flex; align-items:center; gap:8px; margin:0; padding:9px 13px; border:1px solid rgba(245,196,81,.28); border-radius:999px; background:rgba(245,196,81,.07); color:#f5d17c; font-size:10px; font-weight:800; letter-spacing:.14em; }
+.pallone-epic-pulse { width:6px; height:6px; border-radius:50%; background:#f5d17c; box-shadow:0 0 10px rgba(245,196,81,.75); animation:pallone-status-pulse 1.6s ease-in-out infinite; }
+@keyframes pallone-status-pulse { 0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)} }
+.pallone-epic-copy { max-width:290px; color:#c8c0d8; font-size:12px; line-height:1.5; margin:10px 0 14px; }
+.pallone-epic-foot { color:rgba(245,209,124,.58); font-size:8px; font-weight:700; letter-spacing:.15em; }
+@media(max-width:370px) { .tabbar a{font-size:9px}.tabbar a .ic,.tab-pallone-icon{width:20px;height:20px;font-size:19px}.pallone-epic{padding:20px 14px;min-height:270px}.pallone-epic-foot{font-size:7px} }
+@media(prefers-reduced-motion:reduce) { .tabbar a[data-tab="pallone"].on .tab-pallone-icon,.pallone-epic-trophy,.pallone-epic-pulse{animation:none!important} }
+
+
+/* ---------- Effetti invernali leggeri ---------- */
+.winter-toggle {
+  flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid rgba(180, 210, 245, .22); border-radius: 50%;
+  color: #dceeff; background: rgba(26, 42, 63, .58); font-size: 19px;
+  line-height: 1; cursor: pointer; transition: background .2s, box-shadow .2s, color .2s;
+}
+.winter-toggle.is-on { color: #fff; background: rgba(90, 130, 180, .28); box-shadow: 0 0 12px rgba(170, 215, 255, .22); }
+.winter-toggle[hidden] { display: none; }
+.winter-theme .topbar .logo { position: relative; flex: 0 0 148px; width:148px; height:54px; overflow:visible; }
+.winter-theme .topbar .logo .tanamen-word { display: none; }
+.winter-theme .topbar .winter-logo { display:block; position:relative; z-index:1; width:148px; height:52px; max-height:52px; object-fit:contain; object-position:left center; filter:drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.winter-logo { display: none; }
+.winter-topper { display:none !important; }
+#winter-snow { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; contain: strict; }
+#winter-snow .winter-flake { position: absolute; top: -12vh; left: var(--x); width: var(--size); height: var(--size); opacity: var(--alpha); animation: winter-fall var(--duration) linear var(--delay) infinite; will-change: transform; }
+#winter-snow .winter-flake img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px rgba(185,220,255,.2)); }
+@keyframes winter-fall { 0% { transform: translate3d(0,-12vh,0) rotate(0deg); } 50% { transform: translate3d(var(--drift),52vh,0) rotate(calc(var(--spin) * .5)); } 100% { transform: translate3d(calc(var(--drift) * -.35),115vh,0) rotate(var(--spin)); } }
+.winter-theme .hero, .winter-theme .home-welcome, .winter-theme .mvp {
+  border-color: rgba(231, 207, 255, .28);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.015), 0 0 18px rgba(167,139,250,.08), 0 0 12px rgba(255,211,125,.04);
+}
+.winter-theme .hero { animation: winter-card-glow 4.8s ease-in-out infinite alternate; }
+@keyframes winter-card-glow { from { box-shadow: 0 0 0 1px rgba(255,255,255,.015), 0 0 12px rgba(167,139,250,.08); } to { box-shadow: 0 0 0 1px rgba(255,255,255,.025), 0 0 18px rgba(255,202,105,.13); } }
+.winter-theme .topbar { border-bottom-color: rgba(220,190,255,.25); }
+.winter-theme .tabbar { border-top-color: rgba(220,190,255,.22); }
+.winter-theme .tabbar a.on::before { background: linear-gradient(90deg,#c7a6ff,#ffe2a6); box-shadow: 0 2px 12px rgba(255,220,160,.45); }
+@media (max-width: 380px) {
+  .winter-theme .topbar .logo { flex-basis:112px; width:112px; }
+  .winter-theme .topbar .winter-logo { width:112px; }
+  .winter-toggle { width: 30px; height: 30px; flex-basis: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #winter-snow .winter-flake, .winter-theme .hero { animation: none !important; }
+  #winter-snow .winter-flake { display: none; }
+}
+
+#winter-snow + #shell { position: relative; z-index: 3; }
+
+#shell { position: relative; z-index: 3; }
+
+
+
+/* Proponi partita */
+.row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proposal-form{display:grid;gap:13px;margin-bottom:22px}
+.proposal-form label{display:grid;gap:6px;color:var(--muted,#a9a7b5);font-size:.84rem;font-weight:650}
+.proposal-form input,.proposal-form textarea{width:100%;min-width:0;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;background:var(--surface-2,rgba(255,255,255,.04));color:inherit;padding:12px;font:inherit;box-sizing:border-box}
+.proposal-form input:focus,.proposal-form textarea:focus{outline:2px solid rgba(198,166,68,.45);outline-offset:1px}
+.proposal-card{display:grid;gap:12px;margin-bottom:12px}
+.proposal-card h3{margin:0;font-size:1.05rem}
+.proposal-card p{margin:0;line-height:1.45}
+.proposal-counts{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted,#a9a7b5)}
+.proposal-card .ab-row{display:flex;gap:8px;flex-wrap:wrap}
+.proposal-card .ab-row .btn{flex:1}
+.proposal-card .btn.gold{background:linear-gradient(135deg,#d9b85d,#8c6720);color:#17120a}
+@media (prefers-reduced-motion:reduce){.proposal-card,.proposal-form{animation:none!important;transition:none!important}}
+
+.winter-lights{position:absolute;z-index:2;pointer-events:none;left:0;top:-2px;width:148px;height:24px;object-fit:contain;object-position:center top;opacity:.78;filter:drop-shadow(0 0 4px rgba(255,190,75,.22));animation:winter-lights-soft 2.4s ease-in-out infinite alternate}
+.winter-theme .topbar .winter-logo{position:relative;z-index:1}
+@keyframes winter-lights-soft{from{opacity:.55;filter:drop-shadow(0 0 3px rgba(255,190,75,.16))}to{opacity:1;filter:drop-shadow(0 0 10px rgba(255,190,75,.52))}}
+@media(prefers-reduced-motion:reduce){.winter-lights{animation:none}}
+
+
+/* Ruoli modificabili dal giocatore, dentro la sua carta profilo */
+.player-role-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:18px}
+.role-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;border:1px solid rgba(167,139,250,.38);background:rgba(139,92,246,.13);color:#e5d9ff;font-size:10px;font-weight:750;letter-spacing:.02em}
+.role-empty{color:var(--tx2);font-size:10px}
+.role-profile{margin-top:11px;padding:10px;border:1px solid rgba(167,139,250,.2);border-radius:14px;background:rgba(10,9,16,.28);max-width:100%}
+.role-profile-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.role-profile-head b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.role-profile-head small,.role-profile-help{font-size:10px;color:var(--tx2)}
+.role-profile-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.role-option{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:var(--tx2);font:700 11px/1.2 var(--body);text-align:left;cursor:pointer;touch-action:manipulation}
+.role-option span{font-size:13px;color:var(--tx2)}
+.role-option.is-selected{border-color:rgba(194,157,255,.8);background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(70,43,122,.24));color:#fff;box-shadow:inset 0 0 0 1px rgba(195,160,255,.08)}
+.role-option.is-selected span{color:#d8baff}
+.role-profile-help{display:block;margin-top:7px;line-height:1.35}
+/* Piccoli dettagli invernali: ghiaccio sottile, asset neve tenuto dietro al contenuto */
+.winter-snow-active .home-welcome,.winter-snow-active .hero,.winter-snow-active .phead,.winter-snow-active .pallone-epic,.winter-snow-active .last,.winter-snow-active .me-card{border-color:rgba(192,225,255,.28);box-shadow:inset 0 1px 0 rgba(245,252,255,.11),0 0 0 1px rgba(180,220,255,.035),0 12px 30px rgba(0,0,0,.2)}
+.winter-ice-cap{display:none!important}
+.winter-snow-active .home-welcome>*,.winter-snow-active .hero>*:not(.hero-bg),.winter-snow-active .phead>*:not(.ph-bg),.winter-snow-active .pallone-epic>*:not(.pallone-epic-aura),.winter-snow-active .last>*,.winter-snow-active .me-card>*{position:relative;z-index:2}
+.home-welcome{position:relative;isolation:isolate;padding-right:104px;min-height:92px}
+
+/* Rifinitura logo natalizio: asset contenuto, lucine separate e allineate sotto il wordmark */
+.winter-theme .topbar .logo{flex:0 0 164px;width:164px;height:58px;min-width:0;overflow:visible}
+.winter-theme .topbar .winter-logo{width:164px;height:56px;max-height:56px;object-fit:contain;object-position:center;}
+.winter-lights{left:10px;top:auto;bottom:1px;width:140px;height:16px;object-fit:contain;object-position:center bottom;opacity:.62;filter:drop-shadow(0 0 3px rgba(255,190,75,.18));animation:winter-lights-soft 3.2s ease-in-out infinite alternate}
+@media(max-width:600px){.winter-theme .topbar .logo{flex-basis:124px;width:124px;height:48px}.winter-theme .topbar .winter-logo{width:124px;height:46px;max-height:46px}.winter-lights{left:5px;width:112px;height:13px;bottom:0}}
+/* Pallone d’Oro: card centrata e più raccolta, senza perdere il look da premio */
+.pallone-epic{width:min(100%,620px);min-height:0;margin:4px auto 18px;padding:20px 18px 18px;border-radius:24px}
+.pallone-epic::before{inset:10px;border-radius:17px}
+.pallone-epic-trophy{width:clamp(86px,20vw,112px);margin:2px 0 7px}
+.pallone-epic-kicker{font-size:9px}
+.pallone-epic h2{font-size:clamp(30px,7vw,40px);margin:6px 0 4px}
+.pallone-epic-rule{margin:7px 0}
+.pallone-epic-status{padding:7px 11px;font-size:9px}
+.pallone-epic-copy{margin:8px 0 10px;font-size:11px}
+.pallone-epic-foot{font-size:8px}
+@media(max-width:600px){.pallone-epic{width:100%;padding:18px 14px 16px}.pallone-epic-trophy{width:96px}.pallone-epic h2{font-size:34px}}
+
+/* Rifinitura inverno: neve leggera senza fasce che coprono i contenuti. */
+.winter-snow-active .home-welcome,
+.winter-snow-active .hero,
+.winter-snow-active .phead,
+.winter-snow-active .pallone-epic,
+.winter-snow-active .last,
+.winter-snow-active .me-card {
+  border-color:rgba(195,225,255,.24);
+  box-shadow:inset 0 1px 0 rgba(245,252,255,.055),0 0 0 1px rgba(180,220,255,.025),0 12px 30px rgba(0,0,0,.18);
+}
+.topbar .logo .tanamen-word,
+.winter-theme .topbar .logo .winter-logo {
+  transform-origin:center;
+  animation:tanamen-logo-breathe 5.8s ease-in-out infinite;
+}
+@keyframes tanamen-logo-breathe {
+  0%,100% { transform:translateY(0) scale(1); filter:drop-shadow(0 2px 5px rgba(154,116,255,.14)); }
+  50% { transform:translateY(-1px) scale(1.012); filter:drop-shadow(0 3px 8px rgba(190,155,255,.3)); }
+}
+.proposal-expiry { color:rgba(255,215,120,.92); font-size:.78rem; }
+.proposal-card .btn.danger { border:1px solid rgba(255,105,125,.45); color:#ffb6c1; background:rgba(255,70,100,.07); }
+@media (prefers-reduced-motion:reduce) {
+  .topbar .logo .tanamen-word,.winter-theme .topbar .logo .winter-logo { animation:none!important; }
+}
+
+.home-welcome { overflow:visible!important; padding-right:96px!important; }
+
+
+/* Rifinitura richiesta: ruoli confermati, statistiche leggibili e cornici natalizie */
+.role-edit-button,
+.role-save-button {
+  border:1px solid rgba(195,225,255,.28);
+  border-radius:999px;
+  padding:7px 12px;
+  background:rgba(139,92,246,.16);
+  color:#f2eaff;
+  font:750 11px/1.1 var(--body);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.role-profile-options[hidden],
+.role-profile-actions[hidden] { display:none!important; }
+.role-profile-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:9px; }
+.role-profile-actions .role-profile-help { flex:1; margin:0; }
+.role-option { align-items:center; }
+.role-option span {
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid rgba(167,139,250,.25);
+  font-size:12px;
+  font-weight:900;
+  line-height:1;
+}
+.role-option.is-selected span { border-color:rgba(216,186,255,.5); background:rgba(139,92,246,.25); }
+
+/* Numeri statistiche: contrasto e gerarchia più forti, anche su schermi piccoli. */
+.tile b {
+  color:#fff;
+  font-size:clamp(29px,7vw,34px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 0 rgba(0,0,0,.4),0 0 14px rgba(185,210,255,.12);
+}
+.tile b span[data-count] { color:#fff; }
+.tile span:first-child { color:#c8d3e2; }
+.tile small { color:#b9c5d5; }
+
+/* Natale: cornici ghiacciate e accenti di neve solo con il tema attivo. */
+.winter-theme .card,
+.winter-theme .tile,
+.winter-theme .hero,
+.winter-theme .home-welcome,
+.winter-theme .phead,
+.winter-theme .pallone-epic,
+.winter-theme .last,
+.winter-theme .me-card,
+.winter-theme .proposal-card,
+.winter-theme .chart-card {
+  border-color:rgba(190,225,255,.34);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),
+             inset 0 1px 0 rgba(240,250,255,.12),
+             0 0 0 1px rgba(155,205,255,.06),
+             0 12px 30px rgba(0,0,0,.22);
+}
+.winter-theme .card,
+.winter-theme .tile,
+.winter-theme .hero,
+.winter-theme .home-welcome,
+.winter-theme .phead,
+.winter-theme .pallone-epic,
+.winter-theme .last,
+.winter-theme .me-card {
+  background-repeat:no-repeat;
+  background-position:top center;
+  background-size:100% 3px;
+  background-image:linear-gradient(90deg,transparent 0%,rgba(160,215,255,.12) 18%,rgba(245,250,255,.52) 50%,rgba(160,215,255,.12) 82%,transparent 100%);
+}
+.winter-theme .tile {
+  background-image:
+    linear-gradient(90deg,transparent 0%,rgba(160,215,255,.1) 18%,rgba(245,250,255,.48) 50%,rgba(160,215,255,.1) 82%,transparent 100%),
+    radial-gradient(ellipse at 50% 0%,rgba(180,220,255,.08),transparent 65%);
+}
+.winter-theme .role-profile,
+.winter-theme .role-option,
+.winter-theme .role-edit-button,
+.winter-theme .role-save-button {
+  border-color:rgba(190,225,255,.28);
+}
+.winter-theme .role-save-button { background:rgba(160,205,255,.14); }
+
+/* Un solo tocco: la modalità natalizia comprende già la neve. */
+.winter-theme .winter-toggle.is-on { color:#fff; background:rgba(90,130,180,.42); }
+
+
+/* Condor fly-by: passaggio casuale più discreto, con asset diversi per tema e reduced motion rispettato. */
+.condor-flyby {
+  position: fixed;
+  z-index: 8;
+  left: 0;
+  top: 27%;
+  width: clamp(58px, 8vw, 96px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  animation: condor-flyby-pass 8s linear forwards;
+}
+
+@keyframes condor-flyby-pass {
+  0% {
+    transform: translateX(110vw);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.62;
+  }
+
+  90% {
+    opacity: 0.62;
+  }
+
+  100% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .condor-flyby {
+    display: none !important;
+    animation: none !important;
+  }
+}
+
+/* Rifinitura mobile: ruoli meno invadenti e selezione compatta. */
+.role-profile{margin-top:7px;padding:7px 0 0;border:0;border-top:1px solid rgba(167,139,250,.16);border-radius:0;background:transparent}
+.role-profile-head{margin-bottom:5px;gap:7px}
+.role-profile-head b{font-size:10px}
+.role-edit-button,.role-save-button{padding:6px 10px;font-size:10px}
+.role-profile-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+.role-option{min-height:31px;padding:5px 8px;border-radius:9px;font-size:10px;line-height:1.15}
+.role-option span{flex:0 0 18px;width:18px;height:18px;min-width:18px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;font-size:12px;line-height:1;text-align:center;vertical-align:middle;transform:none}
+.role-profile-actions{margin-top:6px;gap:6px}
+.role-profile-help{font-size:9px;line-height:1.25}
+.role-profile-actions .role-profile-help{flex-basis:100%}
+/* Tutti i valori delle statistiche hanno una dimensione coerente con Rating medio e Forma. */
+.tile b{font-size:clamp(31px,7.5vw,35px);font-weight:900;line-height:1.04;font-variant-numeric:tabular-nums}
+@media(max-width:380px){.role-profile-options{gap:4px}.role-option{padding:5px 6px;font-size:9.5px}.role-option span{flex-basis:17px;width:17px;height:17px;min-width:17px}}

@@ -64,7 +64,7 @@
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
     const jerseySeed = { Condor: 23, Mike: 7, Supino: 7 };
-    const players = PLAYER_NAMES.map((n, i) => ({ id: 'p' + (i + 1), name: n, active: true, isAdmin: n === 'Condor', claimed: false, jerseyNumber: jerseySeed[n] ?? null }));
+    const players = PLAYER_NAMES.map((n, i) => ({ id: 'p' + (i + 1), name: n, active: true, isAdmin: n === 'Condor', isViceAdmin: false, claimed: false, jerseyNumber: jerseySeed[n] ?? null }));
     const nameOf = id => players.find(p => p.id === id).name;
     const closedDates = ['2026-05-11', '2026-05-18', '2026-05-25', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'];
     const all = closedDates.map(d => [d, 'chiusa']).concat([['2026-11-30', 'aperta']]);
@@ -122,7 +122,7 @@
       const d = seedDemo(); storage.set(KEY, JSON.stringify(d)); return d;
     };
     const me = () => db.session ? db.players.find(p => p.id === db.session.playerId) : null;
-    const user = () => { const p = me(); return p ? { id: p.id, playerId: p.id, name: p.name, isAdmin: p.isAdmin, email: null } : null; };
+    const user = () => { const p = me(); return p ? { id: p.id, playerId: p.id, name: p.name, isAdmin: p.isAdmin, isViceAdmin: !!p.isViceAdmin, email: null } : null; };
     const needAdmin = () => { if (!me() || !me().isAdmin) throw new Error('Solo l\'amministratore può farlo'); };
     const matchOf = id => { const m = db.matches.find(x => x.id === id); if (!m) throw new Error('Partita non trovata'); return m; };
 
@@ -158,7 +158,7 @@
       async saveMatch(m) {
         needAdmin();
         if (!m.date) throw new Error('Inserisci la data della partita');
-        const parts = (m.participants || []).map(p => ({ playerId: p.playerId, team: p.team, goals: +p.goals || 0, assists: +p.assists || 0 }));
+        const parts = (m.participants || []).map(p => ({ playerId: p.playerId, team: p.team, goals: +p.goals || 0, assists: +p.assists || 0, cleanSheet: !!p.cleanSheet }));
         let match = m.id ? db.matches.find(x => x.id === m.id) : null;
         if (!match) {
           match = { id: uid(), status: m.status || 'bozza', closedAt: null, participants: [], ballots: [], thursdayModeAtCreation: !!m.thursdayModeAtCreation };
@@ -237,6 +237,14 @@
         if (patch.jerseyNumber !== undefined) p.jerseyNumber = patch.jerseyNumber == null ? null : Math.max(0, Math.min(99, Number(patch.jerseyNumber) || 0));
         save();
       },
+      async setViceAdmin(playerId) { needAdmin(); db.players.forEach(p => { p.isViceAdmin = p.id === playerId; }); save(); },
+      async setViceAdmin(playerId) { needAdmin(); db.players.forEach(p => { p.isViceAdmin = p.id === playerId; }); save(); },
+      async updateMyRoles(roles) {
+        const p = db.players.find(x => x.id === (db.session && db.session.playerId));
+        if (!p) throw new Error('Profilo giocatore non collegato');
+        if (!Array.isArray(roles) || roles.length > 2 || roles.some(r => !['Attaccante','Difensore','Centrocampista','Portiere'].includes(r))) throw new Error('Seleziona al massimo due ruoli validi');
+        p.roles = [...new Set(roles)]; save();
+      },
       async getInvites() { return {}; },
       async regenInvite() { return null; },
       async unlinkPlayer() { },
@@ -294,7 +302,7 @@
       const { data, error } = await this.sb.rpc('me');
       if (error) throw new Error(tr(error.message));
       const r = Array.isArray(data) ? data[0] : data;
-      return { id: session.user.id, email: session.user.email, playerId: r?.player_id || null, name: r?.name || null, isAdmin: !!r?.is_admin, needsClaim: !r?.player_id };
+      return { id: session.user.id, email: session.user.email, playerId: r?.player_id || null, name: r?.name || null, isAdmin: !!r?.is_admin, isViceAdmin: !!r?.is_vice_admin, needsClaim: !r?.player_id };
     },
     async signIn(email, password) {
       const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
@@ -339,9 +347,9 @@
 
     async loadAll() {
       const q = (t, cols = '*') => this.sb.from(t).select(cols);
-      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,claimed,avatar_url,jersey_number'), q('matches', '*').order('match_date'), q('match_players'), q('vote_ballots')]);
+      const [p, m, mp, b] = await Promise.all([q('players', 'id,name,active,is_admin,is_vice_admin,claimed,avatar_url,jersey_number,roles'), q('matches', '*').order('match_date'), q('match_players'), q('vote_ballots')]);
       for (const r of [p, m, mp, b]) if (r.error) throw new Error(tr(r.error.message));
-      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, claimed: !!x.claimed, avatar_url: x.avatar_url || null, jerseyNumber: x.jersey_number ?? null }));
+      const players = p.data.map(x => ({ id: x.id, name: x.name, active: x.active, isAdmin: x.is_admin, isViceAdmin: !!x.is_vice_admin, claimed: !!x.claimed, avatar_url: x.avatar_url || null, jerseyNumber: x.jersey_number ?? null, roles: Array.isArray(x.roles) ? x.roles : [] }));
       const matches = m.data.map(x => ({
         id: x.id, date: x.match_date, place: x.place || '', teamA: x.team_a, teamB: x.team_b,
         scoreA: x.score_a, scoreB: x.score_b, notes: x.notes || '', status: x.status, closedAt: x.closed_at, thursdayModeAtCreation: !!x.thursday_mode_at_creation,
@@ -349,7 +357,7 @@
       }));
       const byId = Object.fromEntries(matches.map(x => [x.id, x]));
       mp.data.forEach(x => byId[x.match_id]?.participants.push({
-        playerId: x.player_id, team: x.team, goals: x.goals, assists: x.assists,
+        playerId: x.player_id, team: x.team, goals: x.goals, assists: x.assists, cleanSheet: !!x.clean_sheet,
         voteAvg: x.vote_avg == null ? null : Number(x.vote_avg), voteCount: x.vote_count || 0,
       }));
       b.data.forEach(x => byId[x.match_id]?.ballots.push(x.voter_id));
@@ -367,7 +375,7 @@
           id: m.id || null, match_date: m.date, place: m.place || '', team_a: m.teamA, team_b: m.teamB,
           score_a: m.scoreA === '' ? null : m.scoreA, score_b: m.scoreB === '' ? null : m.scoreB,
           notes: m.notes || '', status: m.status || 'bozza',
-          participants: (m.participants || []).map(p => ({ player_id: p.playerId, team: p.team, goals: +p.goals || 0, assists: +p.assists || 0 })),
+          participants: (m.participants || []).map(p => ({ player_id: p.playerId, team: p.team, goals: +p.goals || 0, assists: +p.assists || 0, clean_sheet: !!p.cleanSheet })),
         },
       });
     },
@@ -380,6 +388,9 @@
     updatePlayer(id, patch) {
       return this._rpc('admin_update_player', { p_id: id, p_name: patch.name ?? null, p_active: patch.active ?? null, p_is_admin: patch.isAdmin ?? null, p_jersey_number: patch.jerseyNumber === undefined ? null : (patch.jerseyNumber === null ? -1 : patch.jerseyNumber) });
     },
+    updateMyRoles(roles) { return this._rpc('set_my_roles', { p_roles: roles }); },
+    setViceAdmin(playerId) { return this._rpc('admin_set_vice_admin', { p_player: playerId }); },
+    setViceAdmin(playerId) { return this._rpc('admin_set_vice_admin', { p_player: playerId }); },
     async getInvites() {
       const rows = await this._rpc('admin_list_invites', {});
       return Object.fromEntries((rows || []).map(r => [r.player_id, r.code]));

@@ -93,7 +93,7 @@
       }
       return {
         playerId: p.playerId, team: p.team,
-        goals: p.goals || 0, assists: p.assists || 0,
+        goals: p.goals || 0, assists: p.assists || 0, cleanSheet: !!p.cleanSheet,
         voteAvg: p.voteAvg ?? null, voteCount: p.voteCount || 0,
         off, perf, contrib, rating, result, mvp: false,
       };
@@ -143,7 +143,7 @@
     return {
       playerId,
       games: mine.length, ratedGames: rated.length,
-      goals, assists,
+      goals, assists, cleanSheets: sum(mine, r => r.cleanSheet ? 1 : 0),
       goalsPerGame: mine.length ? goals / mine.length : 0,
       assistsPerGame: mine.length ? assists / mine.length : 0,
       avgRating: avg,
@@ -171,6 +171,7 @@
       (b.avgRating ?? -1) - (a.avgRating ?? -1) || b.ratedGames - a.ratedGames || nm(a, b));
     const scorers = list.slice().sort((a, b) =>
       b.goals - a.goals || b.goalsPerGame - a.goalsPerGame || b.assists - a.assists || nm(a, b));
+    const cleanSheets = list.slice().sort((a, b) => b.cleanSheets - a.cleanSheets || nm(a, b));
     const assisters = list.slice().sort((a, b) =>
       b.assists - a.assists || b.assistsPerGame - a.assistsPerGame || b.goals - a.goals || nm(a, b));
     const mvps = list.slice().sort((a, b) =>
@@ -196,7 +197,7 @@
     give(mvps, s => s.mvps, s => s.mvps > 0, 'mvp');
     give(form.filter(s => s.ratedGames >= 3), s => s.formAvg, () => true, 'form');
 
-    return { list, byRating, scorers, assisters, mvps, form, bestSingles, badges };
+    return { list, byRating, scorers, assisters, cleanSheets, mvps, form, bestSingles, badges };
   }
 
   /* Andamento della squadra: rating medio e gol per partita conclusa */

@@ -43,9 +43,9 @@
       img.src = (winterThemeActive() ? 'assets/condor-user-santa.png' : 'assets/condor-user-standard.png') + '?v=20261204-condor-fix';
       document.body.appendChild(img);
       img.addEventListener('animationend', () => img.remove(), { once: true });
-      condorFlybyTimer = setTimeout(() => { condorFlybyTimer = null; scheduleCondorFlyby(); }, 45000 + Math.random() * 75000);
+      condorFlybyTimer = setTimeout(() => { condorFlybyTimer = null; scheduleCondorFlyby(); }, 12000 + Math.random() * 26000);
     };
-    condorFlybyTimer = setTimeout(() => { condorFlybyTimer = null; launch(); }, 30000 + Math.random() * 90000);
+    condorFlybyTimer = setTimeout(() => { condorFlybyTimer = null; launch(); }, 8000 + Math.random() * 18000);
   }
   const winterThemeActive = () => winterState() === 'theme';
   const winterSnowActive = () => winterState() === 'theme';
@@ -355,13 +355,7 @@
     let h = openBanners();
     const welcomePlayer = P(myId());
     const welcomeName = welcomePlayer && welcomePlayer.name ? welcomePlayer.name : (S.user && S.user.email ? S.user.email.split('@')[0] : 'Tanamen');
-    const welcomeKey = String(welcomeName).trim().toLowerCase();
-    const welcomeMarks = {
-      condor: { emoji: '🦅' }, supino: { emoji: '🐙' }, jon: { emoji: '🦀' },
-      gatto: { emoji: '😸' }, tapiro: { emoji: '🧢', captain: true }, mike: { emoji: '⚡️' }
-    };
-    const welcomeMark = welcomeMarks[welcomeKey] || null;
-    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <span class="welcome-name-group"><em class="welcome-name">${esc(welcomeName)}</em>${welcomeMark ? `<span class="welcome-emoji" aria-hidden="true">${welcomeMark.emoji}</span>` : ''}</span> ${welcomeMark && welcomeMark.captain ? "<span class='captain-tag'><span aria-hidden='true'>C</span> CAPITANO</span>" : ''}</h2><p class="welcome-subtitle">${thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.'}</p></div>`;
+    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em><span class="welcome-emoji" aria-hidden="true">🦅</span></h2><p class="welcome-subtitle">${thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.'}</p></div>`;
 
     h += `<section class="card hero" ${rise()}><div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-l"><span class="eyebrow">${seasonText()}</span>

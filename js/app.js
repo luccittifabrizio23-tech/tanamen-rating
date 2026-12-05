@@ -355,8 +355,8 @@
     let h = openBanners();
     const welcomePlayer = P(myId());
     const welcomeName = welcomePlayer && welcomePlayer.name ? welcomePlayer.name : (S.user && S.user.email ? S.user.email.split('@')[0] : 'Tanamen');
-    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em><span class="welcome-emoji" aria-hidden="true">🦅</span></h2><p class="welcome-subtitle">${thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.'}</p></div>`;
-
+  const welcomeEmoji = playerEmoji(welcomeName);
+    h += `<div class="home-welcome" ${rise()}><span class="welcome-kicker">TANAMEN · ${seasonText()}</span><h2>Bentornato, <em class="welcome-name">${esc(welcomeName)}</em><span class="welcome-emoji" aria-hidden="true">${welcomeEmoji}</span></h2><p class="welcome-subtitle">${thursdayMode ? 'Buon giovedì!' : 'La tua squadra. I tuoi voti. Le tue statistiche.'}</p></div>`;
     h += `<section class="card hero" ${rise()}><div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-l"><span class="eyebrow">${seasonText()}</span>
         <h1>Media rating<br>stagionale</h1>

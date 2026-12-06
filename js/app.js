@@ -188,7 +188,7 @@
     if (source === 'realtime' && ((active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) || document.querySelector('.modal-backdrop, .modal'))) return;
     liveRefreshBusy = true;
     const signature = () => JSON.stringify([S.players, S.matches, S.proposals, S.proposalResponses,
-      (S.proposals || []).map(p => p.status === 'open' && Date.now() >= new Date(p.expires_at || new Date(new Date(p.created_at || Date.now()).getTime() + 48 * 3600000)).getTime())]);
+      (S.proposals || []).map(p => p.status === 'open' && Date.now() >= new Date(p.expires_at || new Date(new Date(p.created_at || Date.now()).getTime() + 24 * 24 * 3600000)).getTime())]);
     const before = signature();
     try {
       await reload();
@@ -441,13 +441,13 @@
     const fmt = d => d ? new Date(d).toLocaleString('it-IT',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Data da definire';
     const cards = rows.map(pr => {
       const proposer = P(pr.proposer_id)?.name || 'Giocatore';
-      const expired = pr.status === 'open' && new Date(pr.expires_at || new Date(new Date(pr.created_at || Date.now()).getTime()+48*60*60*1000)) <= new Date();
+      const expired = pr.status === 'open' && new Date(pr.expires_at || new Date(new Date(pr.created_at || Date.now()).getTime()+24*24*60*60*1000)) <= new Date();
       const status = expired ? 'expired' : pr.status;
       const responses = (S.proposalResponses || []).filter(r => r.proposal_id === pr.id);
       const group = answer => responses.filter(r => r.answer === answer).map(r => esc(P(r.player_id)?.name || 'Giocatore'));
       const yesNames = group('yes'), noNames = group('no'), maybeNames = group('maybe');
       const canDelete = (status === 'open' || status === 'expired') && (pr.proposer_id === myId() || isAdmin());
-      const expiryText = status === 'open' ? `<small class="proposal-expiry">Scade tra ${Math.max(0,Math.ceil((new Date(pr.expires_at || new Date(new Date(pr.created_at || Date.now()).getTime()+48*60*60*1000))-Date.now())/3600000))} ore</small>` : '';
+      const expiryText = status === 'open' ? `<small class="proposal-expiry">Scade tra ${Math.max(0,Math.ceil((new Date(pr.expires_at || new Date(new Date(pr.created_at || Date.now()).getTime()+24*24*60*60*1000))-Date.now())/(24*3600000)))} giorni</small>` : '';
       const myResponse = responses.find(r => r.player_id === myId())?.answer;
       const names = (arr, emptyText) => arr.length ? arr.join(', ') : emptyText;
       return `<article class="card proposal-card"><div class="mc-top"><span class="mc-date">${fmt(pr.proposed_at)}</span><span class="pill ${status==='confirmed'?'closed':status==='cancelled'?'draft':status==='expired'?'draft':'open'}">${status==='confirmed'?'Confermata':status==='cancelled'?'Annullata':status==='expired'?'Scaduta':'In attesa'}</span></div><h3>${esc(pr.place || 'Campo da definire')}</h3><p class="muted-s">Proposta da ${esc(proposer)}${pr.notes ? ' · '+esc(pr.notes) : ''}</p>

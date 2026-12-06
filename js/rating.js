@@ -2,7 +2,7 @@
    TANAMEN RATING — motore di calcolo (logica pura, nessuna dipendenza dal DOM)
 
    Rating partita: media dei voti dei compagni + bonus diretti per gol/assist.
-   Gol: +0.40 ciascuno; assist: +0.20 ciascuno; bonus massimo +0.80.
+   Gol: +0.25 ciascuno; assist: +0.15 ciascuno; clean sheet: +0.20; bonus massimo +1.20.
    Voto finale limitato a 10. Nessun voto prestazione separato.
    ========================================================================== */
 (function (root, factory) {
@@ -12,9 +12,10 @@
   'use strict';
 
   const CFG = {
-    GOAL_BONUS: 0.40,
-    ASSIST_BONUS: 0.20,
-    MAX_OFF_BONUS: 0.80,
+    GOAL_BONUS: 0.25,
+    ASSIST_BONUS: 0.15,
+    CLEAN_SHEET_BONUS: 0.20,
+    MAX_OFF_BONUS: 1.20,
     MIN_GAMES: 3,
     FORM_WINDOW: 5,
   };
@@ -31,10 +32,11 @@
   const seasonLabel = s => `${s}/${String(s + 1).slice(2)}`;
 
   /* ---------- Componenti del rating ---------- */
-  function offensiveScore(goals, assists) {
+  function offensiveScore(goals, assists, cleanSheet = false) {
     const g = Math.max(0, Number(goals) || 0);
     const a = Math.max(0, Number(assists) || 0);
-    return round2(Math.min(CFG.MAX_OFF_BONUS, g * CFG.GOAL_BONUS + a * CFG.ASSIST_BONUS));
+    const clean = cleanSheet ? CFG.CLEAN_SHEET_BONUS : 0;
+    return round2(Math.min(CFG.MAX_OFF_BONUS, g * CFG.GOAL_BONUS + a * CFG.ASSIST_BONUS + clean));
   }
 
   function resultFor(match, team) {
@@ -56,7 +58,7 @@
 
     const entries = parts.map(p => {
       const result = resultFor(match, p.team);
-      const off = offensiveScore(p.goals, p.assists);
+      const off = offensiveScore(p.goals, p.assists, p.cleanSheet);
       let perf = null, rating = null, contrib = null;
       if (closed && p.voteAvg != null) {
         contrib = { votes: p.voteAvg, off, perf: 0 };

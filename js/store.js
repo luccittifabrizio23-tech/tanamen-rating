@@ -141,6 +141,8 @@
       if (error) throw new Error(tr(error.message));
       return !!data;
     },
+    async getTraditori() { const { data, error } = await this.sb.rpc('get_traditori'); if (error) throw new Error(tr(error.message)); return (data || []).map(r => r.player_id); },
+    async setTraditore(id, add) { const { error } = await this.sb.rpc('admin_set_traditore', { p_player: id, p_add: add }); if (error) throw new Error(tr(error.message)); },
     async getThursdayStandings() {
       const { data, error } = await this.sb.rpc('get_thursday_standings');
       if (error) throw new Error(tr(error.message));
@@ -251,6 +253,8 @@
 
       async getThursdayMode() { return !!(db.thursdayMode); },
       async setThursdayMode(enabled) { needAdmin(); db.thursdayMode = !!enabled; save(); return db.thursdayMode; },
+      async getTraditori() { return Array.isArray(db.traditori) ? db.traditori : []; },
+      async setTraditore(id, add) { needAdmin(); const list = db.traditori || []; db.traditori = add ? [...new Set([...list, id])] : list.filter(x => x !== id); save(); return db.traditori; },
       async getThursdayStandings() {
         const ids = Array.isArray(db.thursdayStandings) ? db.thursdayStandings : [];
         return ids.filter(id => db.players.some(p => p.id === id));

@@ -469,11 +469,11 @@
 
   function breakdown(e) {
     const c = e.contrib;
-    return `<div class="brk"><div class="brk-bar" aria-hidden="true"><i class="k1" style="width:${(c.votes * 10).toFixed(1)}%"></i><i class="k2" style="width:${(c.off * 10).toFixed(1)}%"></i><i class="k3" style="width:${(c.perf * 10).toFixed(1)}%"></i></div>
+    return `<div class="brk"><div class="brk-bar" aria-hidden="true"><i class="k1" style="width:${(c.votes * 10).toFixed(1)}%"></i><i class="k2" style="width:${(c.off * 10).toFixed(1)}%"></i></div>
       <div class="brk-grid">
-        <div><span class="kd k1"></span><small>Voti dei compagni · 70%</small><b>${f2(e.voteAvg)}</b><em>${f2(c.votes)}</em></div>
-        <div><span class="kd k2"></span><small>Bonus offensivo · 20%</small><b>${f2(e.off)}</b><em>+${f2(c.off)}</em></div>
-        <div><span class="kd k3"></span><small>Prestazione · 10%</small><b>${f2(e.perf)}</b><em>+${f2(c.perf)}</em></div></div>
+        <div><span class="kd k1"></span><small>Voto dei compagni</small><b>${f2(e.voteAvg)}</b><em>${f2(c.votes)}</em></div>
+        <div><span class="kd k2"></span><small>Bonus gol/assist</small><b>${f2(e.off)}</b><em>+${f2(c.off)}</em></div>
+      </div>
       <div class="brk-foot"><span>${e.voteCount} ${plural(e.voteCount, 'voto ricevuto', 'voti ricevuti')}</span><a href="#/giocatore/${e.playerId}">Profilo${ic('chev', 12)}</a></div></div>`;
   }
 
@@ -877,10 +877,9 @@
     }
 
     h += section('Come si calcola il rating') + `<div class="card formula" ${rise()}>
-      <div class="fm-row"><i class="kd k1"></i><div><b>${C.W_VOTES * 100}% voti dei compagni</b><p>Media dei voti 1–10 ricevuti da chi ha giocato (voto anonimo, non si vota da soli).</p></div></div>
-      <div class="fm-row"><i class="kd k2"></i><div><b>${C.W_OFF * 100}% bonus offensivo</b><p>Parte da ${C.BASE} (sufficienza). 1° gol +${C.GOAL_PTS[0]}, 2° +${C.GOAL_PTS[1]}, 3° +${C.GOAL_PTS[2]}, poi +${C.GOAL_PTS[3]}. Assist +${C.ASSIST_PTS.join(' / +')}. Tetto 10: pesa al massimo +0,8 sul rating.</p></div></div>
-      <div class="fm-row"><i class="kd k3"></i><div><b>${C.W_PERF * 100}% prestazione complessiva</b><p>Parte da ${C.BASE}: più o meno ${C.REL_FACTOR} punti per ogni punto di voto sopra/sotto la media della partita, ${C.RESULT_PTS.W > 0 ? '+' : ''}${C.RESULT_PTS.W} se la squadra vince, ${C.RESULT_PTS.L} se perde, +${C.TOP_VOTE_BONUS} al miglior voto.</p></div></div>
-      <small class="cap">Un difensore senza gol ma con voti alti può battere un attaccante: i bonus non sostituiscono i voti. I parametri sono in <code>js/rating.js</code>.</small></div>`;
+      <div class="fm-row"><i class="kd k1"></i><div><b>Voto dei compagni</b><p>È la media dei voti da 1 a 10 ricevuti dai compagni. Questo è il voto di partenza.</p></div></div>
+      <div class="fm-row"><i class="kd k2"></i><div><b>Bonus gol e assist</b><p>Ogni gol vale +0,40 e ogni assist +0,20. Il bonus totale è limitato a +0,80 a partita.</p></div></div>
+      <small class="cap">Il voto finale è la media dei voti dei compagni più il bonus gol/assist, con un massimo di 10. Nessun bonus se non si segnano gol e non si fanno assist.</small></div>`;
     return h;
   }
 

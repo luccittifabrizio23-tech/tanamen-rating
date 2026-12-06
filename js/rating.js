@@ -1,22 +1,9 @@
 /* ==========================================================================
    TANAMEN RATING — motore di calcolo (logica pura, nessuna dipendenza dal DOM)
 
-   Rating di una partita (scala 0–10), per ogni giocatore:
-
-       rating = 70% · media voti dei compagni
-              + 20% · punteggio offensivo   (gol + assist)
-              + 10% · punteggio prestazione (rendimento relativo + risultato)
-
-   Come resta equilibrato (non favorisce solo gli attaccanti):
-   - Entrambi i bonus partono da BASE = 6 ("la sufficienza"): chi non segna e non
-     fa assist ha 6 nel punteggio offensivo, quindi nessuna penalità.
-   - Gol e assist valgono con punti decrescenti (1° gol 1.5, 2° 1.2, 3° 0.9, poi 0.6).
-     L'effetto massimo del bonus offensivo sul rating finale è +0.8.
-   - La prestazione (10%) premia tutti: voto sopra la media della partita,
-     vittoria di squadra e miglior voto dei compagni. Un difensore con voti alti
-     può battere un attaccante con voti mediocri.
-   Il rating si calcola solo a votazioni chiuse. Funziona in browser (window.Rating)
-   e in Node (tests/rating.test.js).
+   Rating partita: media dei voti dei compagni + bonus diretti per gol/assist.
+   Gol: +0.40 ciascuno; assist: +0.20 ciascuno; bonus massimo +0.80.
+   Voto finale limitato a 10. Nessun voto prestazione separato.
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -25,17 +12,11 @@
   'use strict';
 
   const CFG = {
-    W_VOTES: 0.70,
-    W_OFF: 0.20,
-    W_PERF: 0.10,
-    BASE: 6.0,
-    GOAL_PTS: [1.5, 1.2, 0.9, 0.6],     // punti marginali: 1°, 2°, 3°, poi 4°+ gol
-    ASSIST_PTS: [1.0, 0.8, 0.6, 0.4],   // idem per gli assist
-    RESULT_PTS: { W: 0.8, D: 0, L: -0.8 },
-    REL_FACTOR: 1.5,                    // punti per ogni punto di voto sopra/sotto la media partita
-    TOP_VOTE_BONUS: 0.7,                // miglior voto medio della partita
-    MIN_GAMES: 3,                       // sotto questa soglia il rating è "provvisorio"
-    FORM_WINDOW: 5,                     // partite considerate per la forma recente
+    GOAL_BONUS: 0.40,
+    ASSIST_BONUS: 0.20,
+    MAX_OFF_BONUS: 0.80,
+    MIN_GAMES: 3,
+    FORM_WINDOW: 5,
   };
 
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -50,14 +31,10 @@
   const seasonLabel = s => `${s}/${String(s + 1).slice(2)}`;
 
   /* ---------- Componenti del rating ---------- */
-  function stepPoints(n, table) {
-    let t = 0;
-    for (let i = 0; i < (n || 0); i++) t += table[Math.min(i, table.length - 1)];
-    return t;
-  }
-
   function offensiveScore(goals, assists) {
-    return clamp(CFG.BASE + stepPoints(goals, CFG.GOAL_PTS) + stepPoints(assists, CFG.ASSIST_PTS), 0, 10);
+    const g = Math.max(0, Number(goals) || 0);
+    const a = Math.max(0, Number(assists) || 0);
+    return round2(Math.min(CFG.MAX_OFF_BONUS, g * CFG.GOAL_BONUS + a * CFG.ASSIST_BONUS));
   }
 
   function resultFor(match, team) {
@@ -82,14 +59,8 @@
       const off = offensiveScore(p.goals, p.assists);
       let perf = null, rating = null, contrib = null;
       if (closed && p.voteAvg != null) {
-        perf = clamp(
-          CFG.BASE
-          + CFG.REL_FACTOR * (p.voteAvg - mean)
-          + (result ? CFG.RESULT_PTS[result] : 0)
-          + (p.voteAvg === top ? CFG.TOP_VOTE_BONUS : 0),
-          0, 10);
-        contrib = { votes: CFG.W_VOTES * p.voteAvg, off: CFG.W_OFF * off, perf: CFG.W_PERF * perf };
-        rating = round2(clamp(contrib.votes + contrib.off + contrib.perf, 0, 10));
+        contrib = { votes: p.voteAvg, off, perf: 0 };
+        rating = round2(clamp(p.voteAvg + off, 0, 10));
       }
       return {
         playerId: p.playerId, team: p.team,

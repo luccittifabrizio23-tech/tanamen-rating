@@ -1660,3 +1660,21 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .home-welcome .welcome-emoji { flex: 0 0 auto; }
 .tabbar-in { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr) minmax(0, 1fr); }
 .tabbar a[data-tab="pallone"] span { white-space: nowrap; font-size: clamp(8px, 2.4vw, 10px); letter-spacing: -.04em; }
+
+/* Intro e pannello informativo del nuovo rating */
+.rating-intro { text-align:center; }
+.rating-condor-wrap { position:relative; width:min(100%,340px); margin:0 auto 12px; }
+.rating-condor { display:block; width:100%; max-height:310px; object-fit:contain; filter:drop-shadow(0 10px 24px rgba(139,92,246,.2)); }
+.rating-speech { position:absolute; top:7%; right:0; max-width:58%; padding:11px 13px; border:2px solid #a78bfa; border-radius:18px 18px 18px 5px; background:#f7f2ff; color:#39216b; font:900 13px/1.2 var(--body); text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.24); transform:rotate(2deg); }
+.rating-intro>p { color:var(--tx2); font-size:13px; margin:4px 0 0; }
+.rating-info-copy { color:var(--tx); font-size:13px; line-height:1.55; }
+.rating-info-copy p { margin:0 0 12px; }
+.rating-info-copy ul { list-style:none; margin:0 0 14px; padding:0; display:grid; gap:7px; }
+.rating-info-copy li { padding:9px 12px; border:1px solid rgba(167,139,250,.2); border-radius:12px; background:rgba(139,92,246,.09); }
+.rating-info-copy li strong,.rating-example>strong { color:#d8b4fe; }
+.rating-example { margin:14px 0; padding:14px; border:1px solid rgba(167,139,250,.3); border-radius:15px; background:linear-gradient(145deg,rgba(139,92,246,.15),rgba(10,9,18,.3)); }
+.rating-example>strong { display:block; margin-bottom:5px; }
+.rating-example p { margin-bottom:9px; }
+.rating-example>b { display:block; color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
+.rating-example small { display:block; margin-top:4px; color:var(--tx2); }
+@media(max-width:420px) { .rating-condor-wrap { width:min(100%,300px); } .rating-condor { max-height:270px; } .rating-speech { font-size:11px; padding:9px 10px; } }

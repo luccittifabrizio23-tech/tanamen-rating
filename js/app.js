@@ -991,7 +991,7 @@
         <div class="rating-example"><strong>Esempio</strong><p>Media voti 7,40. Con 2 gol (+0,50), 1 assist (+0,15) e un clean sheet (+0,20):</p><b>7,40 + 0,50 + 0,15 + 0,20 = 8,25</b><small>Il rating finale è 8,25.</small></div>
         <p>I bonus premiano le statistiche della partita, mentre la media dei voti resta la base del rating.</p>
       </div>`,
-      actions: [{ label: 'Ho capito', cls: 'primary', onClick: api => { finish(); api.close(); } }],
+      actions: [{ label: 'Ho capito', cls: 'primary', onClick: api => { api.close(); try { finish(); } catch (e) { console.warn('Preferenza rating non salvata', e); } } }],
       sheet: true,
     });
     details.onDismiss = () => pref.set('tanamen_rating_info_seen', '1');

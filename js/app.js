@@ -969,6 +969,34 @@
     route._keep = false;
   }
 
+  function showRatingInfoOnce() {
+    if (pref.get('tanamen_rating_info_seen') === '1') return;
+    const finish = () => pref.set('tanamen_rating_info_seen', '1');
+    const intro = modal({
+      title: 'Nuovo aggiornamento',
+      html: `<div class="rating-intro"><div class="rating-condor-wrap"><img class="rating-condor" src="assets/condor-user-standard.png" alt="Condor, mascotte TANAMEN"><span class="rating-speech">NUOVO AGGIORNAMENTO!</span></div><p>Scopri come funziona il nuovo rating.</p></div>`,
+      actions: [{ label: 'Scopri il rating', cls: 'primary', onClick: api => { api.close(); showRatingDetails(); } }],
+      sheet: true,
+    });
+    intro.onDismiss = finish;
+  }
+
+  function showRatingDetails() {
+    const details = modal({
+      title: 'Nuovo sistema di rating',
+      html: `<div class="rating-info-copy">
+        <p>Il rating di ogni giocatore parte dalla <strong>media dei voti ricevuti dai compagni</strong>. A questa media si aggiungono dei bonus in base alle statistiche della partita.</p>
+        <ul><li><strong>Ogni gol:</strong> +0,25</li><li><strong>Ogni assist:</strong> +0,15</li><li><strong>Clean sheet:</strong> +0,20</li></ul>
+        <p>I bonus si sommano, ma non possono superare <strong>+1,20</strong> in totale. Il rating finale non può comunque essere superiore a <strong>10</strong>.</p>
+        <div class="rating-example"><strong>Esempio</strong><p>Media voti 7,40. Con 2 gol (+0,50), 1 assist (+0,15) e un clean sheet (+0,20):</p><b>7,40 + 0,50 + 0,15 + 0,20 = 8,25</b><small>Il rating finale è 8,25.</small></div>
+        <p>I bonus premiano le statistiche della partita, mentre la media dei voti resta la base del rating.</p>
+      </div>`,
+      actions: [{ label: 'Ho capito', cls: 'primary', onClick: api => { finish(); api.close(); } }],
+      sheet: true,
+    });
+    details.onDismiss = () => pref.set('tanamen_rating_info_seen', '1');
+  }
+
   async function showApp() {
     $('#gate').hidden = true; $('#shell').hidden = false;
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
@@ -984,6 +1012,7 @@
       S.firstLoad = true; recompute();
     }
     renderHeader(); route();
+    showRatingInfoOnce();
   }
 
   async function boot() {

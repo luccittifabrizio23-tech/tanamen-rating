@@ -14,7 +14,7 @@
   /* ---------- Stato ---------- */
   const S = {
     user: null, players: [], matches: [], allRows: [], rows: [], sMatches: [], lb: null, statsById: {},
-    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], proposals: [], proposalResponses: [],
+    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], traditori: [], proposals: [], proposalResponses: [],
   };
   const pref = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -646,7 +646,7 @@
   /* ======================================================================
      CLASSIFICHE
      ====================================================================== */
-  const LB_TABS = [['rating', 'Rating'], ['scorers', 'Marcatori'], ['assists', 'Assist'], ['clean-sheet', 'Clean Sheet'], ['mvp', 'MVP'], ['best', 'Top partita'], ['form', 'Forma']];
+  const LB_TABS = [['rating', 'Rating'], ['scorers', 'Marcatori'], ['assists', 'Assist'], ['clean-sheet', 'Clean Sheet'], ['mvp', 'MVP'], ['best', 'Top partita'], ['form', 'Forma'], ['traitors', 'Traditori']];
   const visibleLbTabs = () => thursdayMode ? [...LB_TABS, ['thursday', 'Giovedì']] : LB_TABS;
 
   function rk(rank, p, sub, bar, value, href, extra = '') {
@@ -688,6 +688,7 @@
     const lb = S.lb;
     let title, desc, body = '';
     if (tab === 'thursday') return viewThursdayLb();
+    if (tab === 'traitors') return viewTraditoriLb();
     if (tab === 'rating') {
       title = 'Rating medio'; desc = `Media dei rating di tutte le partite · ${seasonText()}. «provv.» = meno di ${R.CFG.MIN_GAMES} partite valutate.`;
       const it = lb.byRating.filter(s => s.avgRating != null);
@@ -722,6 +723,16 @@
   /* ======================================================================
      GIOCATORI
      ====================================================================== */
+  function viewTraditoriLb() {
+    const ids = S.traditori || [];
+    const people = ids.map(id => P(id)).filter(Boolean);
+    const choices = S.players.filter(p => p.active && !ids.includes(p.id));
+    const tabs = visibleLbTabs().map(([k,l]) => '<a role="tab" aria-selected="' + (k === 'traitors') + '" class="' + (k === 'traitors' ? 'on' : '') + '" href="#/classifiche/' + k + '">' + l + '</a>').join('');
+    const rows = people.map((p,i) => '<div class="lrow"><b class="rank">' + (i+1) + '</b><span class="lrow-name">' + esc(p.name) + '</span>' + (isMainAdmin() ? '<button class="btn ghost" data-act="traditori-remove" data-player="' + p.id + '">Rimuovi</button>' : '') + '</div>').join('');
+    const add = isMainAdmin() ? '<div class="card"><select id="traditori-player-select" class="input"><option value="">Scegli un giocatore</option>' + choices.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') + '</select><button class="btn primary" data-act="traditori-add">Aggiungi</button></div>' : '';
+    return '<div class="page-h"><h1>Classifiche</h1></div><div class="tabs" role="tablist">' + tabs + '</div><div class="lb-h"><h2>Traditori</h2><p>Elenco goliardico della squadra, senza effetti sulle statistiche.</p></div>' + add + '<div class="card list rk-list">' + (rows || empty('users','Nessun traditore aggiunto')) + '</div>';
+  }
+
   function viewPlayers() {
     _i = 0;
     return `<div class="page-h"><h1>Giocatori</h1><span class="muted-s">${seasonText()}</span></div>
@@ -1007,7 +1018,7 @@
   async function showApp() {
     $('#gate').hidden = true; $('#shell').hidden = false;
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
-    try { await reload(); try { await loadProposalData(); } catch (proposalErr) { console.warn('Proposte non caricate', proposalErr); S.proposals=[]; S.proposalResponses=[]; } try { S.thursdayStandings = await Store.getThursdayStandings(); } catch (_) { S.thursdayStandings = []; } } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
+    try { await reload(); try { await loadProposalData(); } catch (proposalErr) { console.warn('Proposte non caricate', proposalErr); S.proposals=[]; S.proposalResponses=[]; } try { S.thursdayStandings = await Store.getThursdayStandings(); } catch (_) { S.thursdayStandings = []; } try { S.traditori = await Store.getTraditori(); } catch (_) { S.traditori = []; } } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
     if (isAdmin() && !DEMO) { try { S.invites = await Store.getInvites(); } catch (e) { S.invites = {}; } }
     startThursdaySync();
     startRealtimeSubscription();
@@ -1060,6 +1071,8 @@
         toast('Classifica del Giovedì salvata');
       } catch (e) { toast(e.message || 'Impossibile salvare la classifica', 'err'); }
     },
+    'traditori-add': async () => { if (!isMainAdmin()) return toast('Solo Condor può modificare questa lista.', 'err'); const id = document.querySelector('#traditori-player-select')?.value; if (!id) return toast('Scegli un giocatore.', 'err'); try { await Store.setTraditore(id, true); S.traditori = await Store.getTraditori(); route(); toast('Aggiunto ai Traditori'); } catch (e) { toast(e.message || 'Errore', 'err'); } },
+    'traditori-remove': async el => { if (!isMainAdmin()) return toast('Solo Condor può modificare questa lista.', 'err'); try { await Store.setTraditore(el.dataset.player, false); S.traditori = await Store.getTraditori(); route(); toast('Rimosso dai Traditori'); } catch (e) { toast(e.message || 'Errore', 'err'); } },
     'dashboard-standing': el => { dashboardStandingTab = el.dataset.kind === 'thursday' ? 'thursday' : 'general'; route._keep = true; route(); },
     'thursday-toggle': async el => {
       if (!isAdmin()) return toast('Solo l’amministratore può cambiare la modalità.', 'err');

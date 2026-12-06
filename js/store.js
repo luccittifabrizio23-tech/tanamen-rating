@@ -145,6 +145,8 @@
     async setTraditore(id, add) { const { error } = await this.sb.rpc('admin_set_traditore', { p_player: id, p_add: add }); if (error) throw new Error(tr(error.message)); },
     async getTraditori() { const { data, error } = await this.sb.rpc('get_traditori'); if (error) throw new Error(tr(error.message)); return (data || []).map(r => r.player_id); },
     async setTraditore(id, add) { const { error } = await this.sb.rpc('admin_set_traditore', { p_player: id, p_add: add }); if (error) throw new Error(tr(error.message)); },
+    async getTraditori() { const { data, error } = await this.sb.rpc('get_traditori'); if (error) throw new Error(tr(error.message)); return (data || []).map(r => r.player_id); },
+    async setTraditore(id, add) { const { error } = await this.sb.rpc('admin_set_traditore', { p_player: id, p_add: add }); if (error) throw new Error(tr(error.message)); },
     async getThursdayStandings() {
       const { data, error } = await this.sb.rpc('get_thursday_standings');
       if (error) throw new Error(tr(error.message));

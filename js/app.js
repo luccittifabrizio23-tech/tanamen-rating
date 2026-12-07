@@ -849,24 +849,44 @@
       </section>`;
   }
 
+  const GAZETTA_KEY = 'tanamen_gazzettanamen_editions_v1';
+  function gazettaRead() {
+    try { return JSON.parse(localStorage.getItem(GAZETTA_KEY) || '[]'); } catch (_) { return []; }
+  }
+  function gazettaWrite(items) { localStorage.setItem(GAZETTA_KEY, JSON.stringify(items)); }
   function viewGazzettanamen() {
+    const editions = gazettaRead();
+    const current = editions[0] || { title:'IL TANAMEN NON PERDONA: CHE SERATA!', kicker:'ULTIMA EDIZIONE', body:'Le giocate, le perle e i retroscena della serata. Il campo ha parlato: la redazione racconta tutto.', playerId:'', imageUrl:'', date:new Date().toISOString().slice(0,10) };
+    const chosen = S.players.find(p => p.id === current.playerId);
+    const image = current.imageUrl && /^https?:\\/\\//i.test(current.imageUrl) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
+    const editor = isAdmin() ? `
+      <section class="card gazetta-editor">
+        <div class="gazetta-editor-head"><div><small>REDAZIONE</small><h2>Scrivi l’edizione</h2></div><span>EDITOR</span></div>
+        <label>Titolo<input id="gazetta-title" maxlength="140" value="${esc(current.title)}" placeholder="Titolo dell’articolo"></label>
+        <label>Occhiello<input id="gazetta-kicker" maxlength="70" value="${esc(current.kicker)}" placeholder="Es. ULTIMA EDIZIONE"></label>
+        <label>Testo dell’articolo<textarea id="gazetta-body" rows="5" maxlength="5000" placeholder="Scrivi qui il pezzo...">${esc(current.body)}</textarea></label>
+        <label>Giocatore in primo piano<select id="gazetta-player"><option value="">Nessuno</option>${S.players.filter(p=>p.active).map(p=>`<option value="${esc(p.id)}" ${p.id===current.playerId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+        <label>Immagine di copertina (URL)<input id="gazetta-image" type="url" value="${esc(current.imageUrl)}" placeholder="https://..."></label>
+        <p class="muted-s">L’immagine deve essere raggiungibile tramite link diretto. Le modifiche vengono salvate in questo browser.</p>
+        <div class="gazetta-editor-actions"><button class="btn primary" data-act="gazetta-save">Salva edizione</button><button class="btn ghost" data-act="gazetta-new">Nuova edizione</button>${editions.length ? '<button class="btn danger-g" data-act="gazetta-delete">Elimina</button>' : ''}</div>
+      </section>` : '';
     return `
       <div class="page-h gazetta-page-head"><a class="gazetta-back" href="#/">‹ Dashboard</a><span class="eyebrow">EDIZIONE SPECIALE</span></div>
       <article class="gazetta-front">
         <div class="gazetta-overline">TANAMEN · RATING · REDAZIONE</div>
         <div class="gazetta-mast">Gazzetta<span>namen</span></div>
         <div class="gazetta-strap">IL GIORNALE UFFICIALE DEL TANAMEN</div>
-        <div class="gazetta-edition">EDIZIONE · N. 01</div>
-        <div class="gazetta-kicker">ULTIMA EDIZIONE</div>
-        <h1 class="gazetta-headline">IL TANAMEN NON PERDONA:<br><em>CHE SERATA!</em></h1>
+        <div class="gazetta-edition">EDIZIONE · ${esc(current.date || 'OGGI')}</div>
+        <div class="gazetta-kicker">${esc(current.kicker || 'ULTIMA EDIZIONE')}</div>
+        <h1 class="gazetta-headline">${esc(current.title || 'SENZA TITOLO').replace(/\\n/g,'<br>')}</h1>
+        ${chosen ? `<p class="gazetta-featured">PROTAGONISTA · ${esc(chosen.name)}</p>` : ''}
         <div class="gazetta-rule"></div>
-        <p class="gazetta-intro">Le giocate, le perle e i retroscena della serata. Il campo ha parlato: la redazione racconta tutto.</p>
-        <div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>
-        <div class="gazetta-rubrics"><div><b>🏆</b><span>Giocata migliore</span></div><div><b>✦</b><span>Perla del giovedì</span></div><div><b>▤</b><span>Nota redazione</span></div></div>
-        <div class="gazetta-preview-note">ANTEPRIMA GRAFICA · CONTENUTI DIMOSTRATIVI</div>
+        <p class="gazetta-intro">${esc(current.body || 'L’articolo non è ancora stato scritto.')}</p>
+        ${image}
+        <div class="gazetta-preview-note">Gazzettanamen · Il giornale ufficiale del Tanamen</div>
       </article>
-      <div class="gazetta-archive-head"><h2>EDIZIONI PRECEDENTI</h2><span>ARCHIVIO</span></div>
-      <div class="card gazetta-archive"><span class="gazetta-archive-icon">🗞️</span><span><b>La prima pagina del Tanamen</b><small>Archivio in aggiornamento</small></span></div>
+      ${editor}
+      ${editions.length > 1 ? `<div class="gazetta-archive-head"><h2>EDIZIONI PRECEDENTI</h2><span>ARCHIVIO</span></div><div class="card list gazetta-archive-list">${editions.slice(1).map((ed,i)=>`<button class="gazetta-archive-row" data-act="gazetta-open" data-index="${i+1}"><b>${esc(ed.title)}</b><small>${esc(ed.date || '')}</small></button>`).join('')}</div>` : ''}
     `;
   }
 
@@ -1217,6 +1237,23 @@ toast(err.message || 'Errore notifiche', 'err');
     'demo-pick': async el => { S.user = await Store.demoLogin(el.dataset.id); location.hash = ''; await showApp(); },
     'demo-reset': async () => { if (await confirmBox('Ripristinare i dati di esempio?', 'Le modifiche fatte in demo andranno perse.', 'Ripristina', true)) { S.user = await Store.resetDemo(); await run(async () => { }, 'Dati di esempio ripristinati'); renderHeader(); } },
     'demo-clear': async () => { if (await confirmBox('Svuotare tutte le partite?', 'Restano i giocatori. Utile per iniziare da zero in demo.', 'Svuota', true)) await run(() => Store.clearMatches(), 'Partite eliminate'); },
+    'gazetta-save': () => {
+      if (!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.', 'err');
+      const title=$('#gazetta-title')?.value.trim(), body=$('#gazetta-body')?.value.trim();
+      if (!title || !body) return toast('Inserisci almeno titolo e testo dell’articolo.', 'err');
+      const item={title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl:$('#gazetta-image')?.value.trim()||'',date:new Date().toISOString().slice(0,10)};
+      if (item.imageUrl && !/^https?:\\/\\//i.test(item.imageUrl)) return toast('Inserisci un link immagine http o https valido.', 'err');
+      const editions=gazettaRead(); editions.unshift(item); gazettaWrite(editions); route._keep=true; route(); toast('Edizione salvata in questo browser');
+    },
+    'gazetta-new': () => {
+      if (!isAdmin()) return;
+      const editions=gazettaRead(); editions.unshift({title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)}); gazettaWrite(editions); route._keep=true; route();
+    },
+    'gazetta-delete': async () => {
+      const editions=gazettaRead(); if(!editions.length) return;
+      if(await confirmBox('Eliminare l’edizione?', 'Questa edizione verrà rimossa da questo browser.', 'Elimina', true)){ editions.shift(); gazettaWrite(editions); route._keep=true; route(); }
+    },
+    'gazetta-open': el => { const editions=gazettaRead(); const i=Number(el.dataset.index); if(!editions[i]) return; const item=editions.splice(i,1)[0]; editions.unshift(item); gazettaWrite(editions); route._keep=true; route(); },
     'g-switch': el => gateAuth(el.dataset.mode),
     'toggle-row': el => el.classList.toggle('open'),
 

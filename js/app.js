@@ -395,6 +395,11 @@
       h += `<div class="podium">${podium.map((s, i) => `<a class="podium-item p${i+1}" href="#/giocatore/${s.player.id}">${i===0?'<span class="podium-crown">♛</span>':''}<span class="podium-rank">${i+1}</span>${avatar(s.player, 48, 'ring')}<b>${esc(s.player.name)}</b>${rpill(s.avgRating,2)}<small>${s.ratedGames} valutate</small></a>`).join('')}</div>`;
     }
     h += `<a class="card hall-link" href="#/hall"><span class="hall-icon">♜</span><span><b>Hall of Fame</b><small>Record, MVP e storia del Tanamen</small></span>${ic('chev',16)}</a>`;
+    h += `<a class="card gazettanamen-link" href="#/gazzettanamen" aria-label="Apri Gazzettanamen">
+      <span class="gazetta-paper-icon" aria-hidden="true">📰</span>
+      <span class="gazetta-link-copy"><small>NUOVA SEZIONE</small><b>Gazzettanamen</b><span>Il giornale ufficiale del Tanamen</span></span>
+      <span class="gazetta-link-tag">NUOVO</span>${ic('chev',16)}
+    </a>`;
     const showingThursday = dashboardStandingTab === 'thursday';
     h += `<section class="dashboard-standings">
       <div class="dashboard-standing-switch" role="group" aria-label="Scegli classifica">
@@ -844,6 +849,27 @@
       </section>`;
   }
 
+  function viewGazzettanamen() {
+    return `
+      <div class="page-h gazetta-page-head"><a class="gazetta-back" href="#/">‹ Dashboard</a><span class="eyebrow">EDIZIONE SPECIALE</span></div>
+      <article class="gazetta-front">
+        <div class="gazetta-overline">TANAMEN · RATING · REDAZIONE</div>
+        <div class="gazetta-mast">Gazzetta<span>namen</span></div>
+        <div class="gazetta-strap">IL GIORNALE UFFICIALE DEL TANAMEN</div>
+        <div class="gazetta-edition">EDIZIONE · N. 01</div>
+        <div class="gazetta-kicker">ULTIMA EDIZIONE</div>
+        <h1 class="gazetta-headline">IL TANAMEN NON PERDONA:<br><em>CHE SERATA!</em></h1>
+        <div class="gazetta-rule"></div>
+        <p class="gazetta-intro">Le giocate, le perle e i retroscena della serata. Il campo ha parlato: la redazione racconta tutto.</p>
+        <div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>
+        <div class="gazetta-rubrics"><div><b>🏆</b><span>Giocata migliore</span></div><div><b>✦</b><span>Perla del giovedì</span></div><div><b>▤</b><span>Nota redazione</span></div></div>
+        <div class="gazetta-preview-note">ANTEPRIMA GRAFICA · CONTENUTI DIMOSTRATIVI</div>
+      </article>
+      <div class="gazetta-archive-head"><h2>EDIZIONI PRECEDENTI</h2><span>ARCHIVIO</span></div>
+      <div class="card gazetta-archive"><span class="gazetta-archive-icon">🗞️</span><span><b>La prima pagina del Tanamen</b><small>Archivio in aggiornamento</small></span></div>
+    `;
+  }
+
   function viewHall() {
     _i = 0; const lb = S.lb;
     const cards = [
@@ -972,6 +998,7 @@
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
     else if (a === 'confronto') { tab = 'players'; html = viewComparison(b, c); }
     else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
+    else if (a === 'gazzettanamen') { tab = 'home'; html = viewGazzettanamen(); }
     else if (a === 'pallone-doro') { tab = 'pallone'; html = viewPalloneDoro(); }
     else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
     else if (a === 'admin') { tab = 'admin'; html = viewAdmin(); }

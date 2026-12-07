@@ -1064,6 +1064,42 @@
     details.onDismiss = () => pref.set('tanamen_rating_info_seen', '1');
   }
 
+
+
+  function showGazettaPopupIfNew() {
+    const edition = (S.gazettaEditions || [])[0];
+    if (!edition || !edition.id || pref.get('tanamen_gazetta_last_seen_id') === String(edition.id)) return;
+    const markSeen = () => pref.set('tanamen_gazetta_last_seen_id', String(edition.id));
+    const popup = modal({
+      title: 'È arrivata la Gazzettanamen!',
+      html: `<div class="gazetta-new-popup">
+        <div class="gazetta-popup-mascot"><img src="assets/condor-user-standard.png" alt="Professor Condor" loading="lazy"><span>📰</span></div>
+        <div class="gazetta-popup-kicker">IL GIORNALE UFFICIALE DEL TANAMEN</div>
+        <h2>${esc(edition.title || 'Nuova edizione')}</h2>
+        <p>È uscita una nuova edizione. Il Professor Condor ti aspetta in Gazzettanamen!</p>
+      </div>`,
+      actions: [
+        { label: 'Dopo', cls: 'ghost', onClick: api => { markSeen(); api.close(); } },
+        { label: 'Scopri l’articolo', cls: 'primary', onClick: api => { markSeen(); api.close(); location.hash = '#/gazzettanamen'; } },
+      ],
+      sheet: true,
+    });
+    popup.onDismiss = markSeen;
+  }
+
+  async function sendGazettaPush(title) {
+    try {
+      const cfg = window.TANAMEN_CONFIG || {};
+      const token = await Store.getAccessToken();
+      const response = await fetch(cfg.SUPABASE_URL + '/functions/v1/send-push', {
+        method: 'POST',
+        headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: '📰 Nuova Gazzettanamen', body: title || 'È uscita una nuova edizione!', url: './#/gazzettanamen' }),
+      });
+      if (!response.ok) console.warn('Notifica Gazzettanamen non inviata:', await response.text());
+    } catch (err) { console.warn('Invio notifica Gazzettanamen non riuscito:', err); }
+  }
+
   async function showApp() {
     $('#gate').hidden = true; $('#shell').hidden = false;
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
@@ -1082,6 +1118,7 @@
     }
     renderHeader(); route();
     showRatingInfoOnce();
+    showGazettaPopupIfNew();
   }
 
   async function boot() {
@@ -1249,6 +1286,7 @@ toast(err.message || 'Errore notifiche', 'err');
     },
     'gazetta-save': async () => {
       if(!canPublishGazetta()) return toast('Non sei autorizzato a pubblicare nella Gazzettanamen.','err');
+      const isNewEdition = !S.gazettaEditingId;
       const title=$('#gazetta-title')?.value.trim(),body=$('#gazetta-body')?.value.trim();
       if(!title||!body)return toast('Inserisci titolo e testo dell’articolo.','err');
       let imageUrl=$('#gazetta-image')?.value.trim()||S.gazettaEditions.find(x=>x.id===S.gazettaEditingId)?.imageUrl||'';
@@ -1257,7 +1295,9 @@ toast(err.message || 'Errore notifiche', 'err');
         if(file) imageUrl=await Store.uploadGazettaImage(file);
         if(imageUrl&&!/^https?:\/\//i.test(imageUrl))return toast('Inserisci un link immagine valido o carica una foto.','err');
         const id=await Store.saveGazettaEdition({id:S.gazettaEditingId,title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl});
-        S.gazettaEditions=await Store.getGazettaEditions();S.gazettaLoaded=true;S.gazettaEditingId=id;S.gazettaDraft=null;route._keep=true;route();toast('Edizione pubblicata e condivisa con la squadra');
+        S.gazettaEditions=await Store.getGazettaEditions();S.gazettaLoaded=true;S.gazettaEditingId=id;S.gazettaDraft=null;
+        if (isNewEdition) { pref.set('tanamen_gazetta_last_seen_id', String(id)); await sendGazettaPush(title); }
+        route._keep=true;route();toast('Edizione pubblicata e condivisa con la squadra');
       } catch(e){toast(e.message||'Errore nel salvataggio','err');}
     },
     'gazetta-new': () => {if(!canPublishGazetta())return;S.gazettaDraft={title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)};S.gazettaEditingId=null;route._keep=true;route();},

@@ -255,6 +255,16 @@
       async regenInvite() { return null; },
       async unlinkPlayer() { },
 
+      async getGazettaEditions() { return clone(Array.isArray(db.gazzettanamen) ? db.gazzettanamen : []); },
+      async saveGazettaEdition(item) {
+        needAdmin();
+        const list=Array.isArray(db.gazzettanamen)?db.gazzettanamen:[];
+        const saved={...item,id:item.id||uid(),date:new Date().toISOString().slice(0,10)};
+        const idx=list.findIndex(x=>x.id===saved.id); if(idx>=0) list[idx]=saved; else list.unshift(saved);
+        db.gazzettanamen=list; save(); return saved;
+      },
+      async deleteGazettaEdition(id) { needAdmin(); db.gazzettanamen=(db.gazzettanamen||[]).filter(x=>x.id!==id); save(); },
+      async uploadGazettaImage(file) { needAdmin(); return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Impossibile leggere la foto'));reader.readAsDataURL(file);}); },
       async getThursdayMode() { return !!(db.thursdayMode); },
       async setThursdayMode(enabled) { needAdmin(); db.thursdayMode = !!enabled; save(); return db.thursdayMode; },
       async getTraditori() { return Array.isArray(db.traditori) ? db.traditori : []; },
@@ -332,6 +342,31 @@
       return this._me(data.session);
     },
 
+    async getGazettaEditions() {
+      const {data,error}=await this.sb.from('gazzettanamen_editions').select('id,title,kicker,body,player_id,image_url,published_at').order('published_at',{ascending:false});
+      if(error) throw new Error(tr(error.message));
+      return (data||[]).map(x=>({id:x.id,title:x.title,kicker:x.kicker,body:x.body,playerId:x.player_id||'',imageUrl:x.image_url||'',date:x.published_at?x.published_at.slice(0,10):''}));
+    },
+    async saveGazettaEdition(item) {
+      const {data:userData}=await this.sb.auth.getUser(); const user=userData?.user;
+      if(!user) throw new Error('Devi accedere');
+      const row={title:item.title,kicker:item.kicker||'ULTIMA EDIZIONE',body:item.body,player_id:item.playerId||null,image_url:item.imageUrl||null,published_at:new Date().toISOString(),created_by:user.id};
+      const q=item.id?this.sb.from('gazzettanamen_editions').update(row).eq('id',item.id).select('id').single():this.sb.from('gazzettanamen_editions').insert(row).select('id').single();
+      const {data,error}=await q; if(error) throw new Error(tr(error.message)); return data.id;
+    },
+    async deleteGazettaEdition(id) {
+      const {error}=await this.sb.from('gazzettanamen_editions').delete().eq('id',id); if(error) throw new Error(tr(error.message));
+    },
+    async uploadGazettaImage(file) {
+      if(!file || !file.type.startsWith('image/')) throw new Error('Seleziona un file immagine');
+      if(file.size>8*1024*1024) throw new Error('La foto deve essere inferiore a 8 MB');
+      const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif' })[file.type];
+      if(!ext) throw new Error('Formato non supportato: usa JPG, PNG, WEBP o GIF');
+      const path=crypto.randomUUID()+'.'+ext;
+      const {error}=await this.sb.storage.from('gazzettanamen').upload(path,file,{contentType:file.type,upsert:false});
+      if(error) throw new Error(tr(error.message));
+      return this.sb.storage.from('gazzettanamen').getPublicUrl(path).data.publicUrl;
+    },
     async getThursdayMode() {
       const { data, error } = await this.sb.rpc('get_thursday_mode');
       if (error) throw new Error(tr(error.message));

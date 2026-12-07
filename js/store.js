@@ -255,6 +255,8 @@
       async regenInvite() { return null; },
       async unlinkPlayer() { },
 
+      async getGazettaAuthors() { return Array.isArray(db.gazzettaAuthors) ? db.gazzettaAuthors : []; },
+      async setGazettaAuthor(id, enabled) { needAdmin(); const list=db.gazzettaAuthors||[]; db.gazzettaAuthors=enabled?[...new Set([...list,id])]:list.filter(x=>x!==id); save(); },
       async getGazettaEditions() { return clone(Array.isArray(db.gazzettanamen) ? db.gazzettanamen : []); },
       async saveGazettaEdition(item) {
         needAdmin();
@@ -342,6 +344,8 @@
       return this._me(data.session);
     },
 
+    async getGazettaAuthors() { const {data,error}=await this.sb.rpc('get_gazzettanamen_authors'); if(error) throw new Error(tr(error.message)); return (data||[]).map(r=>r.player_id); },
+    async setGazettaAuthor(id,enabled) { const {error}=await this.sb.rpc('admin_set_gazzettanamen_author',{p_player:id,p_enabled:!!enabled}); if(error) throw new Error(tr(error.message)); },
     async getGazettaEditions() {
       const {data,error}=await this.sb.from('gazzettanamen_editions').select('id,title,kicker,body,player_id,image_url,published_at').order('published_at',{ascending:false});
       if(error) throw new Error(tr(error.message));

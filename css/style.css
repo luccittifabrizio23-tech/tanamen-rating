@@ -1678,3 +1678,46 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .rating-example>b { display:block; color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
 .rating-example small { display:block; margin-top:4px; color:var(--tx2); }
 @media(max-width:420px) { .rating-condor-wrap { width:min(100%,300px); } .rating-condor { max-height:270px; } .rating-speech { font-size:11px; padding:9px 10px; } }
+
+
+/* Gazzettanamen — newspaper card and dedicated editorial view */
+.gazettanamen-link { display:flex!important; align-items:center; gap:12px; position:relative; overflow:hidden; margin:0 0 14px; padding:13px 14px; border:1px solid rgba(181,138,255,.55); background:linear-gradient(115deg,#24152f,#121018 72%); box-shadow:0 0 18px rgba(139,92,246,.13),inset 0 1px rgba(255,255,255,.04); }
+.gazettanamen-link::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:linear-gradient(#d7b77a,#8b5cf6); }
+.gazetta-paper-icon { display:grid; place-items:center; flex:0 0 48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#f3e5c7,#c7a975); color:#24152f; font-size:26px; box-shadow:0 4px 12px #0005; }
+.gazetta-link-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.gazetta-link-copy small { color:#c7a5ff; font-size:9px; font-weight:900; letter-spacing:.13em; }
+.gazetta-link-copy b { font:800 21px/1.05 Georgia,serif; color:#f2e5cb; }
+.gazetta-link-copy span { color:var(--tx2); font-size:11px; }
+.gazetta-link-tag { position:absolute; right:36px; top:7px; color:#fff; background:#8425c7; border-radius:5px; padding:2px 6px; font-size:9px; font-weight:900; letter-spacing:.06em; }
+.gazettanamen-link>.ic { color:#d5b7ff; flex:none; }
+.gazetta-page-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.gazetta-back { color:var(--pu2); font-size:13px; font-weight:700; }
+.gazetta-front { position:relative; overflow:hidden; padding:20px 17px 15px; color:#211827; background:#f1e4c8; border:1px solid #d5bd91; box-shadow:0 14px 32px #0007; background-image:repeating-linear-gradient(0deg,rgba(74,49,32,.025) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 100% 0,rgba(255,255,255,.6),transparent 50%); clip-path:polygon(0 1%,5% 0,12% 1%,20% 0,31% 1%,40% 0,50% 1%,60% 0,70% 1%,82% 0,92% 1%,100% 0,99% 99%,91% 100%,80% 99%,69% 100%,58% 99%,46% 100%,34% 99%,22% 100%,10% 99%,0 100%); }
+.gazetta-overline { text-align:center; font:700 10px Georgia,serif; letter-spacing:.18em; padding-bottom:9px; border-bottom:1px solid #77634f; }
+.gazetta-mast { margin:15px 0 5px; text-align:center; font:900 clamp(34px,9vw,52px)/.9 Georgia,serif; letter-spacing:-.055em; color:#17121b; }
+.gazetta-mast span { color:#70219d; }
+.gazetta-strap { text-align:center; margin:10px 0; padding:7px 0; border-top:2px solid #302431; border-bottom:2px solid #302431; font:700 10px Georgia,serif; letter-spacing:.13em; }
+.gazetta-edition { margin:12px 0 16px; font:700 10px Georgia,serif; letter-spacing:.12em; }
+.gazetta-kicker { display:inline-block; padding:4px 8px; background:#7826a8; color:white; font-size:10px; font-weight:900; letter-spacing:.08em; }
+.gazetta-headline { margin:12px 0 0; font:900 clamp(30px,8vw,42px)/.94 Georgia,serif; letter-spacing:-.035em; color:#211827; }
+.gazetta-headline em { color:#70219d; font-style:normal; }
+.gazetta-rule { width:58%; height:5px; margin:14px 0; background:#70219d; }
+.gazetta-intro { color:#29202b; font:16px/1.45 Georgia,serif; }
+.gazetta-cover-art { position:relative; display:grid; place-items:center; height:185px; margin:15px -4px 14px; overflow:hidden; border:7px solid #e0cfb0; background:radial-gradient(ellipse at 50% 90%,#8c5c37,transparent 45%),linear-gradient(180deg,#271b37,#11121d 60%,#4c352a); box-shadow:0 4px 12px #0004; }
+.gazetta-cover-art::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.65)),repeating-linear-gradient(90deg,transparent 0 40px,rgba(255,255,255,.035) 40px 41px); }
+.gazetta-cover-art span { position:relative; color:#f5d17d; font-size:100px; filter:drop-shadow(0 8px 8px #0009); }
+.gazetta-cover-art i { position:absolute; bottom:10px; left:12px; color:#f4e4c7; font:italic 700 12px Georgia,serif; letter-spacing:.18em; }
+.gazetta-rubrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid #8e7a65; border-bottom:1px solid #8e7a65; padding:10px 0; }
+.gazetta-rubrics div { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; padding:0 5px; font:700 11px Georgia,serif; }
+.gazetta-rubrics div+div { border-left:1px solid #9a8875; }
+.gazetta-rubrics b { font-size:18px; }
+.gazetta-preview-note { margin-top:14px; text-align:center; color:#786653; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.gazetta-archive-head { display:flex; justify-content:space-between; align-items:center; margin:24px 2px 10px; }
+.gazetta-archive-head h2 { font:800 20px var(--disp); letter-spacing:.06em; }
+.gazetta-archive-head span { color:var(--pu2); font-size:10px; font-weight:800; letter-spacing:.1em; }
+.gazetta-archive { display:flex; align-items:center; gap:12px; }
+.gazetta-archive-icon { display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:12px; background:rgba(139,92,246,.13); font-size:25px; }
+.gazetta-archive>span:nth-child(2) { display:flex; flex-direction:column; gap:4px; }
+.gazetta-archive small { color:var(--tx3); }
+@media(max-width:390px){.gazetta-link-copy b{font-size:18px}.gazetta-headline{font-size:29px}.gazetta-front{padding:18px 14px 13px}.gazetta-cover-art{height:155px}}
+@media(prefers-reduced-motion:reduce){.gazettanamen-link{transition:none}}

@@ -866,7 +866,7 @@
         <label>Occhiello<input id="gazetta-kicker" maxlength="70" value="${esc(current.kicker)}" placeholder="Es. ULTIMA EDIZIONE"></label>
         <label>Testo dell’articolo<textarea id="gazetta-body" rows="5" maxlength="5000" placeholder="Scrivi qui il pezzo...">${esc(current.body)}</textarea></label>
         <label>Giocatore in primo piano<select id="gazetta-player"><option value="">Nessuno</option>${S.players.filter(p=>p.active).map(p=>`<option value="${esc(p.id)}" ${p.id===current.playerId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
-        <label>Immagine di copertina (URL)<input id="gazetta-image" type="url" value="${esc(current.imageUrl)}" placeholder="https://..."></label>
+        <label>Link immagine (facoltativo)<input id="gazetta-image" type="url" value="${esc(current.imageUrl && !current.imageUrl.startsWith('data:') ? current.imageUrl : '')}" placeholder="https://..."></label><label>Oppure carica una foto<input id="gazetta-image-file" type="file" accept="image/*"></label>
         <p class="muted-s">L’immagine deve essere raggiungibile tramite link diretto. Le modifiche vengono salvate in questo browser.</p>
         <div class="gazetta-editor-actions"><button class="btn primary" data-act="gazetta-save">Salva edizione</button><button class="btn ghost" data-act="gazetta-new">Nuova edizione</button>${editions.length ? '<button class="btn danger-g" data-act="gazetta-delete">Elimina</button>' : ''}</div>
       </section>` : '';
@@ -1237,13 +1237,25 @@ toast(err.message || 'Errore notifiche', 'err');
     'demo-pick': async el => { S.user = await Store.demoLogin(el.dataset.id); location.hash = ''; await showApp(); },
     'demo-reset': async () => { if (await confirmBox('Ripristinare i dati di esempio?', 'Le modifiche fatte in demo andranno perse.', 'Ripristina', true)) { S.user = await Store.resetDemo(); await run(async () => { }, 'Dati di esempio ripristinati'); renderHeader(); } },
     'demo-clear': async () => { if (await confirmBox('Svuotare tutte le partite?', 'Restano i giocatori. Utile per iniziare da zero in demo.', 'Svuota', true)) await run(() => Store.clearMatches(), 'Partite eliminate'); },
-    'gazetta-save': () => {
+    'gazetta-save': async () => {
       if (!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.', 'err');
       const title=$('#gazetta-title')?.value.trim(), body=$('#gazetta-body')?.value.trim();
       if (!title || !body) return toast('Inserisci almeno titolo e testo dell’articolo.', 'err');
-      const item={title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl:$('#gazetta-image')?.value.trim()||'',date:new Date().toISOString().slice(0,10)};
-      if (item.imageUrl && !/^https?:\\/\\//i.test(item.imageUrl)) return toast('Inserisci un link immagine http o https valido.', 'err');
-      const editions=gazettaRead(); editions.unshift(item); gazettaWrite(editions); route._keep=true; route(); toast('Edizione salvata in questo browser');
+      let imageUrl=$('#gazetta-image')?.value.trim()||'';
+      const file=$('#gazetta-image-file')?.files?.[0];
+      if (file) {
+        if (!file.type.startsWith('image/')) return toast('Seleziona un file immagine.', 'err');
+        if (file.size > 8*1024*1024) return toast('La foto deve essere inferiore a 8 MB.', 'err');
+        try {
+          const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Impossibile leggere la foto'));reader.readAsDataURL(file);});
+          imageUrl=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};img.onerror=()=>reject(new Error('Formato immagine non supportato'));img.src=data;});
+        } catch(err) { return toast(err.message||'Errore caricamento foto','err'); }
+      }
+      const item={title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl,date:new Date().toISOString().slice(0,10)};
+      if (imageUrl && !/^https?:\/\//i.test(imageUrl) && !imageUrl.startsWith('data:image/')) return toast('Inserisci un link immagine valido o carica una foto.', 'err');
+      const editions=gazettaRead(); if(editions.length) editions[0]=item; else editions.unshift(item);
+      try { gazettaWrite(editions); } catch(_) { return toast('Immagine troppo grande per il salvataggio locale. Prova una foto più piccola.', 'err'); }
+      route._keep=true; route(); toast('Edizione salvata in questo browser');
     },
     'gazetta-new': () => {
       if (!isAdmin()) return;

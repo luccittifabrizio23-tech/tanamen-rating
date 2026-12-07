@@ -1721,3 +1721,23 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .gazetta-archive small { color:var(--tx3); }
 @media(max-width:390px){.gazetta-link-copy b{font-size:18px}.gazetta-headline{font-size:29px}.gazetta-front{padding:18px 14px 13px}.gazetta-cover-art{height:155px}}
 @media(prefers-reduced-motion:reduce){.gazettanamen-link{transition:none}}
+
+
+/* Gazzettanamen editor */
+.gazetta-editor { margin-top:18px; padding:16px; }
+.gazetta-editor-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.gazetta-editor-head small { color:var(--pu2); font-size:10px; font-weight:900; letter-spacing:.14em; }
+.gazetta-editor-head h2 { margin-top:3px; font:800 21px var(--disp); }
+.gazetta-editor-head>span { color:var(--tx3); font-size:10px; font-weight:800; letter-spacing:.08em; }
+.gazetta-editor label { display:flex; flex-direction:column; gap:7px; margin:12px 0; color:var(--tx2); font-size:12px; font-weight:700; }
+.gazetta-editor input,.gazetta-editor textarea,.gazetta-editor select { width:100%; min-width:0; border:1px solid var(--line2); border-radius:12px; padding:12px; background:var(--bg2); color:var(--tx); font:inherit; font-size:14px; outline:none; }
+.gazetta-editor textarea { resize:vertical; line-height:1.45; }
+.gazetta-editor input:focus,.gazetta-editor textarea:focus,.gazetta-editor select:focus { border-color:var(--pu2); box-shadow:0 0 0 3px rgba(181,138,255,.12); }
+.gazetta-editor-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.gazetta-editor-actions .btn { flex:1; min-width:100px; }
+.gazetta-photo { display:block; width:100%; max-height:340px; object-fit:cover; margin:15px 0 14px; border:7px solid #e0cfb0; box-shadow:0 4px 12px #0004; }
+.gazetta-featured { margin:10px 0 0; color:#70219d; font:800 12px Georgia,serif; letter-spacing:.08em; }
+.gazetta-archive-list { padding:0 12px; }
+.gazetta-archive-row { display:flex; flex-direction:column; gap:4px; width:100%; padding:13px 4px; text-align:left; color:var(--tx); background:transparent; border:0; cursor:pointer; }
+.gazetta-archive-row + .gazetta-archive-row { border-top:1px solid var(--line); }
+.gazetta-archive-row small { color:var(--tx3); }

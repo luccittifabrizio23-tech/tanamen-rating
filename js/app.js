@@ -14,7 +14,7 @@
   /* ---------- Stato ---------- */
   const S = {
     user: null, players: [], matches: [], allRows: [], rows: [], sMatches: [], lb: null, statsById: {},
-    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], traditori: [], proposals: [], proposalResponses: [],
+    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], traditori: [], proposals: [], proposalResponses: [], gazettaEditions: [], gazettaLoaded: false, gazettaDraft: null, gazettaEditingId: null,
   };
   const pref = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -855,10 +855,10 @@
   }
   function gazettaWrite(items) { localStorage.setItem(GAZETTA_KEY, JSON.stringify(items)); }
   function viewGazzettanamen() {
-    const editions = gazettaRead();
-    const current = editions[0] || { title:'IL TANAMEN NON PERDONA: CHE SERATA!', kicker:'ULTIMA EDIZIONE', body:'Le giocate, le perle e i retroscena della serata. Il campo ha parlato: la redazione racconta tutto.', playerId:'', imageUrl:'', date:new Date().toISOString().slice(0,10) };
+    const editions = S.gazettaEditions || [];
+    const current = S.gazettaDraft || editions.find(x=>x.id===S.gazettaEditingId) || editions[0] || { title:'', kicker:'ULTIMA EDIZIONE', body:'', playerId:'', imageUrl:'', date:'' };
     const chosen = S.players.find(p => p.id === current.playerId);
-    const image = current.imageUrl && /^https?:\\/\\//i.test(current.imageUrl) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
+    const image = current.imageUrl && (/^https?:\\/\\//i.test(current.imageUrl) || current.imageUrl.startsWith('data:image/')) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
     const editor = isAdmin() ? `
       <section class="card gazetta-editor">
         <div class="gazetta-editor-head"><div><small>REDAZIONE</small><h2>Scrivi l’edizione</h2></div><span>EDITOR</span></div>
@@ -867,7 +867,7 @@
         <label>Testo dell’articolo<textarea id="gazetta-body" rows="5" maxlength="5000" placeholder="Scrivi qui il pezzo...">${esc(current.body)}</textarea></label>
         <label>Giocatore in primo piano<select id="gazetta-player"><option value="">Nessuno</option>${S.players.filter(p=>p.active).map(p=>`<option value="${esc(p.id)}" ${p.id===current.playerId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
         <label>Link immagine (facoltativo)<input id="gazetta-image" type="url" value="${esc(current.imageUrl && !current.imageUrl.startsWith('data:') ? current.imageUrl : '')}" placeholder="https://..."></label><input id="gazetta-image-current" type="hidden" value="${esc(current.imageUrl || '')}"><label>Oppure carica una foto<input id="gazetta-image-file" type="file" accept="image/*"></label>
-        <p class="muted-s">L’immagine deve essere raggiungibile tramite link diretto. Le modifiche vengono salvate in questo browser.</p>
+        <p class="muted-s">Le edizioni e le foto sono condivise con la squadra. Immagini fino a 8 MB.</p>
         <div class="gazetta-editor-actions"><button class="btn primary" data-act="gazetta-save">Salva edizione</button><button class="btn ghost" data-act="gazetta-new">Nuova edizione</button>${editions.length ? '<button class="btn danger-g" data-act="gazetta-delete">Elimina</button>' : ''}</div>
       </section>` : '';
     return `
@@ -1018,7 +1018,7 @@
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
     else if (a === 'confronto') { tab = 'players'; html = viewComparison(b, c); }
     else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
-    else if (a === 'gazzettanamen') { tab = 'home'; html = viewGazzettanamen(); }
+    else if (a === 'gazzettanamen') { tab = 'home'; html = viewGazzettanamen(); if (!S.gazettaLoaded && !S.gazettaLoading) { S.gazettaLoading=true; Store.getGazettaEditions().then(items=>{S.gazettaEditions=items;S.gazettaLoaded=true;S.gazettaEditingId=items[0]?.id||null;}).catch(e=>toast('Gazzettanamen: '+e.message,'err')).finally(()=>{S.gazettaLoading=false;if(location.hash==='#/gazzettanamen'){route._keep=true;route();}}); } }
     else if (a === 'pallone-doro') { tab = 'pallone'; html = viewPalloneDoro(); }
     else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
     else if (a === 'admin') { tab = 'admin'; html = viewAdmin(); }
@@ -1067,6 +1067,7 @@
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
     try { await reload(); try { await loadProposalData(); } catch (proposalErr) { console.warn('Proposte non caricate', proposalErr); S.proposals=[]; S.proposalResponses=[]; } try { S.thursdayStandings = await Store.getThursdayStandings(); } catch (_) { S.thursdayStandings = []; } try { S.traditori = await Store.getTraditori(); } catch (_) { S.traditori = []; } } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
     if (isAdmin() && !DEMO) { try { S.invites = await Store.getInvites(); } catch (e) { S.invites = {}; } }
+    if (!S.gazettaLoaded && !DEMO) { try { S.gazettaEditions=await Store.getGazettaEditions(); S.gazettaLoaded=true; S.gazettaEditingId=S.gazettaEditions[0]?.id||null; } catch(e) { console.warn('Gazzettanamen non caricata',e); } }
     startThursdaySync();
     startRealtimeSubscription();
     startAppPolling();
@@ -1238,34 +1239,26 @@ toast(err.message || 'Errore notifiche', 'err');
     'demo-reset': async () => { if (await confirmBox('Ripristinare i dati di esempio?', 'Le modifiche fatte in demo andranno perse.', 'Ripristina', true)) { S.user = await Store.resetDemo(); await run(async () => { }, 'Dati di esempio ripristinati'); renderHeader(); } },
     'demo-clear': async () => { if (await confirmBox('Svuotare tutte le partite?', 'Restano i giocatori. Utile per iniziare da zero in demo.', 'Svuota', true)) await run(() => Store.clearMatches(), 'Partite eliminate'); },
     'gazetta-save': async () => {
-      if (!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.', 'err');
-      const title=$('#gazetta-title')?.value.trim(), body=$('#gazetta-body')?.value.trim();
-      if (!title || !body) return toast('Inserisci almeno titolo e testo dell’articolo.', 'err');
-      let imageUrl=$('#gazetta-image')?.value.trim()||$('#gazetta-image-current')?.value||'';
+      if(!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.','err');
+      const title=$('#gazetta-title')?.value.trim(),body=$('#gazetta-body')?.value.trim();
+      if(!title||!body)return toast('Inserisci titolo e testo dell’articolo.','err');
+      let imageUrl=$('#gazetta-image')?.value.trim()||S.gazettaEditions.find(x=>x.id===S.gazettaEditingId)?.imageUrl||'';
       const file=$('#gazetta-image-file')?.files?.[0];
-      if (file) {
-        if (!file.type.startsWith('image/')) return toast('Seleziona un file immagine.', 'err');
-        if (file.size > 8*1024*1024) return toast('La foto deve essere inferiore a 8 MB.', 'err');
-        try {
-          const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Impossibile leggere la foto'));reader.readAsDataURL(file);});
-          imageUrl=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.82));};img.onerror=()=>reject(new Error('Formato immagine non supportato'));img.src=data;});
-        } catch(err) { return toast(err.message||'Errore caricamento foto','err'); }
-      }
-      const item={title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl,date:new Date().toISOString().slice(0,10)};
-      if (imageUrl && !/^https?:\/\//i.test(imageUrl) && !imageUrl.startsWith('data:image/')) return toast('Inserisci un link immagine valido o carica una foto.', 'err');
-      const editions=gazettaRead(); if(editions.length) editions[0]=item; else editions.unshift(item);
-      try { gazettaWrite(editions); } catch(_) { return toast('Immagine troppo grande per il salvataggio locale. Prova una foto più piccola.', 'err'); }
-      route._keep=true; route(); toast('Edizione salvata in questo browser');
+      try {
+        if(file) imageUrl=await Store.uploadGazettaImage(file);
+        if(imageUrl&&!/^https?:\/\//i.test(imageUrl))return toast('Inserisci un link immagine valido o carica una foto.','err');
+        const id=await Store.saveGazettaEdition({id:S.gazettaEditingId,title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl});
+        S.gazettaEditions=await Store.getGazettaEditions();S.gazettaLoaded=true;S.gazettaEditingId=id;S.gazettaDraft=null;route._keep=true;route();toast('Edizione pubblicata e condivisa con la squadra');
+      } catch(e){toast(e.message||'Errore nel salvataggio','err');}
     },
-    'gazetta-new': () => {
-      if (!isAdmin()) return;
-      const editions=gazettaRead(); editions.unshift({title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)}); gazettaWrite(editions); route._keep=true; route();
-    },
+    'gazetta-new': () => {if(!isAdmin())return;S.gazettaDraft={title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)};S.gazettaEditingId=null;route._keep=true;route();},
     'gazetta-delete': async () => {
-      const editions=gazettaRead(); if(!editions.length) return;
-      if(await confirmBox('Eliminare l’edizione?', 'Questa edizione verrà rimossa da questo browser.', 'Elimina', true)){ editions.shift(); gazettaWrite(editions); route._keep=true; route(); }
+      const current=S.gazettaEditions.find(x=>x.id===S.gazettaEditingId);if(!current||!isAdmin())return;
+      if(await confirmBox('Eliminare l’edizione?','Verrà rimossa dal giornale per tutti i giocatori.','Elimina',true)){
+        try{await Store.deleteGazettaEdition(current.id);S.gazettaEditions=await Store.getGazettaEditions();S.gazettaEditingId=S.gazettaEditions[0]?.id||null;S.gazettaDraft=null;route._keep=true;route();toast('Edizione eliminata');}catch(e){toast(e.message,'err');}
+      }
     },
-    'gazetta-open': el => { const editions=gazettaRead(); const i=Number(el.dataset.index); if(!editions[i]) return; const item=editions.splice(i,1)[0]; editions.unshift(item); gazettaWrite(editions); route._keep=true; route(); },
+    'gazetta-open': el => {S.gazettaDraft=null;S.gazettaEditingId=el.dataset.id;route._keep=true;route();},
     'g-switch': el => gateAuth(el.dataset.mode),
     'toggle-row': el => el.classList.toggle('open'),
 

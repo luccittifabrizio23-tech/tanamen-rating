@@ -14,7 +14,7 @@
   /* ---------- Stato ---------- */
   const S = {
     user: null, players: [], matches: [], allRows: [], rows: [], sMatches: [], lb: null, statsById: {},
-    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], traditori: [], proposals: [], proposalResponses: [], gazettaEditions: [], gazettaLoaded: false, gazettaDraft: null, gazettaEditingId: null,
+    seasons: [], season: 'all', form: null, ballot: null, invites: {}, loadedAt: 0, thursdayStandings: [], traditori: [], proposals: [], proposalResponses: [], gazettaEditions: [], gazettaLoaded: false, gazettaDraft: null, gazettaEditingId: null, gazettaAuthors: [],
   };
   const pref = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -118,6 +118,7 @@
   const isMainAdmin = () => !!(S.user && S.user.isAdmin);
   const isViceAdmin = () => !!(S.user && S.user.isViceAdmin);
   const isAdmin = () => isMainAdmin() || isViceAdmin();
+  const canPublishGazetta = () => isAdmin() || S.gazettaAuthors.includes(myId());
   const myId = () => (S.user && S.user.playerId) || null;
   const mvpRow = mid => S.allRows.find(r => r.matchId === mid && r.mvp);
   const seasonText = () => S.season === 'all' ? 'Tutte le stagioni' : 'Stagione ' + R.seasonLabel(S.season);
@@ -859,7 +860,7 @@
     const current = S.gazettaDraft || editions.find(x=>x.id===S.gazettaEditingId) || editions[0] || { title:'', kicker:'ULTIMA EDIZIONE', body:'', playerId:'', imageUrl:'', date:'' };
     const chosen = S.players.find(p => p.id === current.playerId);
     const image = current.imageUrl && (current.imageUrl.startsWith('http://') || current.imageUrl.startsWith('https://') || current.imageUrl.startsWith('data:image/')) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
-    const editor = isAdmin() ? `
+    const editor = canPublishGazetta() ? `
       <section class="card gazetta-editor">
         <div class="gazetta-editor-head"><div><small>REDAZIONE</small><h2>Scrivi l’edizione</h2></div><span>EDITOR</span></div>
         <label>Titolo<input id="gazetta-title" maxlength="140" value="${esc(current.title)}" placeholder="Titolo dell’articolo"></label>
@@ -926,6 +927,7 @@
       <a class="btn primary block" href="#/partita/nuova">${ic('plus', 16)}Nuova partita</a>`;
 
     if (isMainAdmin()) {
+    h += section('Autori Gazzettanamen') + `<div class="card vice-admin-card"><p class="muted-s">Scegli chi può scrivere e pubblicare articoli nella Gazzettanamen. Tu mantieni sempre l’accesso.</p><div class="list">${S.players.filter(p=>p.active).map(p=>{const enabled=S.gazettaAuthors.includes(p.id);return `<div class="arow"><b>${esc(p.name)}</b><button class="btn sm ${enabled?'danger-g':'primary'}" data-act="gazetta-author-toggle" data-id="${p.id}" data-enabled="${enabled?'1':'0'}">${enabled?'Revoca autore':'Autorizza'}</button></div>`;}).join('') || empty('users','Nessun giocatore attivo')}</div></div>`;
     h += section('Vice Admin') + `<div class="card vice-admin-card"><p class="muted-s">Puoi nominare un solo Vice Admin. Può gestire partite e votazioni, ma non giocatori, permessi o impostazioni.</p><div class="vice-admin-current"><b>${esc((S.players.find(p => p.isViceAdmin) || {}).name || 'Nessuno nominato')}</b><button class="btn sm ${S.players.some(p => p.isViceAdmin) ? 'danger-g' : 'primary'}" data-act="vice-admin-set">${S.players.some(p => p.isViceAdmin) ? 'Revoca / cambia' : 'Nomina Vice Admin'}</button></div></div>`;
     h += section('Giocatori') + `<div class="card list" ${rise()}>${S.players.map(p => {
       const inv = S.invites[p.id];
@@ -1067,6 +1069,7 @@
     $('#view').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
     try { await reload(); try { await loadProposalData(); } catch (proposalErr) { console.warn('Proposte non caricate', proposalErr); S.proposals=[]; S.proposalResponses=[]; } try { S.thursdayStandings = await Store.getThursdayStandings(); } catch (_) { S.thursdayStandings = []; } try { S.traditori = await Store.getTraditori(); } catch (_) { S.traditori = []; } } catch (e) { $('#view').innerHTML = `<div class="card">${empty('shield', 'Impossibile caricare i dati', esc(e.message))}<button class="btn primary block" data-act="refresh">Riprova</button></div>`; renderHeader(); return; }
     if (isAdmin() && !DEMO) { try { S.invites = await Store.getInvites(); } catch (e) { S.invites = {}; } }
+    if (!DEMO) { try { S.gazettaAuthors=await Store.getGazettaAuthors(); } catch(e) { S.gazettaAuthors=[]; } }
     if (!S.gazettaLoaded && !DEMO) { try { S.gazettaEditions=await Store.getGazettaEditions(); S.gazettaLoaded=true; S.gazettaEditingId=S.gazettaEditions[0]?.id||null; } catch(e) { console.warn('Gazzettanamen non caricata',e); } }
     startThursdaySync();
     startRealtimeSubscription();
@@ -1238,8 +1241,14 @@ toast(err.message || 'Errore notifiche', 'err');
     'demo-pick': async el => { S.user = await Store.demoLogin(el.dataset.id); location.hash = ''; await showApp(); },
     'demo-reset': async () => { if (await confirmBox('Ripristinare i dati di esempio?', 'Le modifiche fatte in demo andranno perse.', 'Ripristina', true)) { S.user = await Store.resetDemo(); await run(async () => { }, 'Dati di esempio ripristinati'); renderHeader(); } },
     'demo-clear': async () => { if (await confirmBox('Svuotare tutte le partite?', 'Restano i giocatori. Utile per iniziare da zero in demo.', 'Svuota', true)) await run(() => Store.clearMatches(), 'Partite eliminate'); },
+    'gazetta-author-toggle': async el => {
+      if(!isMainAdmin()) return toast('Solo l’amministratore principale può gestire gli autori.','err');
+      const playerId=el.dataset.id, enabled=el.dataset.enabled!=='1';
+      try { await Store.setGazettaAuthor(playerId,enabled); S.gazettaAuthors=await Store.getGazettaAuthors(); route._keep=true; route(); toast(enabled?'Autore autorizzato':'Autore revocato'); }
+      catch(e){toast(e.message||'Impossibile aggiornare i permessi','err');}
+    },
     'gazetta-save': async () => {
-      if(!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.','err');
+      if(!canPublishGazetta()) return toast('Non sei autorizzato a pubblicare nella Gazzettanamen.','err');
       const title=$('#gazetta-title')?.value.trim(),body=$('#gazetta-body')?.value.trim();
       if(!title||!body)return toast('Inserisci titolo e testo dell’articolo.','err');
       let imageUrl=$('#gazetta-image')?.value.trim()||S.gazettaEditions.find(x=>x.id===S.gazettaEditingId)?.imageUrl||'';
@@ -1251,9 +1260,9 @@ toast(err.message || 'Errore notifiche', 'err');
         S.gazettaEditions=await Store.getGazettaEditions();S.gazettaLoaded=true;S.gazettaEditingId=id;S.gazettaDraft=null;route._keep=true;route();toast('Edizione pubblicata e condivisa con la squadra');
       } catch(e){toast(e.message||'Errore nel salvataggio','err');}
     },
-    'gazetta-new': () => {if(!isAdmin())return;S.gazettaDraft={title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)};S.gazettaEditingId=null;route._keep=true;route();},
+    'gazetta-new': () => {if(!canPublishGazetta())return;S.gazettaDraft={title:'',kicker:'NUOVA EDIZIONE',body:'',playerId:'',imageUrl:'',date:new Date().toISOString().slice(0,10)};S.gazettaEditingId=null;route._keep=true;route();},
     'gazetta-delete': async () => {
-      const current=S.gazettaEditions.find(x=>x.id===S.gazettaEditingId);if(!current||!isAdmin())return;
+      const current=S.gazettaEditions.find(x=>x.id===S.gazettaEditingId);if(!current||!canPublishGazetta())return;
       if(await confirmBox('Eliminare l’edizione?','Verrà rimossa dal giornale per tutti i giocatori.','Elimina',true)){
         try{await Store.deleteGazettaEdition(current.id);S.gazettaEditions=await Store.getGazettaEditions();S.gazettaEditingId=S.gazettaEditions[0]?.id||null;S.gazettaDraft=null;route._keep=true;route();toast('Edizione eliminata');}catch(e){toast(e.message,'err');}
       }

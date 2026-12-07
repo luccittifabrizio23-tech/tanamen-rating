@@ -866,7 +866,7 @@
         <label>Occhiello<input id="gazetta-kicker" maxlength="70" value="${esc(current.kicker)}" placeholder="Es. ULTIMA EDIZIONE"></label>
         <label>Testo dell’articolo<textarea id="gazetta-body" rows="5" maxlength="5000" placeholder="Scrivi qui il pezzo...">${esc(current.body)}</textarea></label>
         <label>Giocatore in primo piano<select id="gazetta-player"><option value="">Nessuno</option>${S.players.filter(p=>p.active).map(p=>`<option value="${esc(p.id)}" ${p.id===current.playerId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
-        <label>Link immagine (facoltativo)<input id="gazetta-image" type="url" value="${esc(current.imageUrl && !current.imageUrl.startsWith('data:') ? current.imageUrl : '')}" placeholder="https://..."></label><label>Oppure carica una foto<input id="gazetta-image-file" type="file" accept="image/*"></label>
+        <label>Link immagine (facoltativo)<input id="gazetta-image" type="url" value="${esc(current.imageUrl && !current.imageUrl.startsWith('data:') ? current.imageUrl : '')}" placeholder="https://..."></label><input id="gazetta-image-current" type="hidden" value="${esc(current.imageUrl || '')}"><label>Oppure carica una foto<input id="gazetta-image-file" type="file" accept="image/*"></label>
         <p class="muted-s">L’immagine deve essere raggiungibile tramite link diretto. Le modifiche vengono salvate in questo browser.</p>
         <div class="gazetta-editor-actions"><button class="btn primary" data-act="gazetta-save">Salva edizione</button><button class="btn ghost" data-act="gazetta-new">Nuova edizione</button>${editions.length ? '<button class="btn danger-g" data-act="gazetta-delete">Elimina</button>' : ''}</div>
       </section>` : '';
@@ -1241,7 +1241,7 @@ toast(err.message || 'Errore notifiche', 'err');
       if (!isAdmin()) return toast('Solo l’amministratore può modificare Gazzettanamen.', 'err');
       const title=$('#gazetta-title')?.value.trim(), body=$('#gazetta-body')?.value.trim();
       if (!title || !body) return toast('Inserisci almeno titolo e testo dell’articolo.', 'err');
-      let imageUrl=$('#gazetta-image')?.value.trim()||'';
+      let imageUrl=$('#gazetta-image')?.value.trim()||$('#gazetta-image-current')?.value||'';
       const file=$('#gazetta-image-file')?.files?.[0];
       if (file) {
         if (!file.type.startsWith('image/')) return toast('Seleziona un file immagine.', 'err');

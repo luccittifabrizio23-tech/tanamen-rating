@@ -1072,18 +1072,21 @@
     const markSeen = () => pref.set('tanamen_gazetta_last_seen_id', String(edition.id));
     const popup = modal({
       title: 'È arrivata la Gazzettanamen!',
-      html: `<div class="gazetta-new-popup">
-        <div class="gazetta-popup-mascot"><img src="assets/condor-user-standard.png" alt="Professor Condor" loading="lazy"><span>📰</span></div>
-        <div class="gazetta-popup-kicker">IL GIORNALE UFFICIALE DEL TANAMEN</div>
-        <h2>${esc(edition.title || 'Nuova edizione')}</h2>
-        <p>È uscita una nuova edizione. Il Professor Condor ti aspetta in Gazzettanamen!</p>
+      html: `<div class="gazetta-launch">
+        <div class="gazetta-launch-art"><img src="assets/condor-user-standard.png" alt="Professor Condor" loading="lazy"></div>
+        <div class="gazetta-launch-copy">
+          <div class="gazetta-launch-eyebrow">È ARRIVATA LA</div>
+          <h2>Gazzettanamen</h2>
+          <p class="gazetta-launch-tagline">Il giornale ufficiale del Tanamen</p>
+          <div class="gazetta-launch-new"><span aria-hidden="true">♧</span><strong>Nuova edizione disponibile!</strong></div>
+        </div>
       </div>`,
       actions: [
         { label: 'Dopo', cls: 'ghost', onClick: api => { markSeen(); api.close(); } },
-        { label: 'Scopri l’articolo', cls: 'primary', onClick: api => { markSeen(); api.close(); location.hash = '#/gazzettanamen'; } },
+        { label: 'Scopri l’ultimo articolo', cls: 'primary', onClick: api => { markSeen(); api.close(); location.hash = '#/gazzettanamen'; } },
       ],
-      sheet: true,
     });
+    popup.el.querySelector('.modal')?.classList.add('gazetta-launch-modal');
     popup.onDismiss = markSeen;
   }
 

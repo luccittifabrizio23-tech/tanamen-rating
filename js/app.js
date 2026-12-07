@@ -858,7 +858,7 @@
     const editions = S.gazettaEditions || [];
     const current = S.gazettaDraft || editions.find(x=>x.id===S.gazettaEditingId) || editions[0] || { title:'', kicker:'ULTIMA EDIZIONE', body:'', playerId:'', imageUrl:'', date:'' };
     const chosen = S.players.find(p => p.id === current.playerId);
-    const image = current.imageUrl && (/^https?:\\/\\//i.test(current.imageUrl) || current.imageUrl.startsWith('data:image/')) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
+    const image = current.imageUrl && (current.imageUrl.startsWith('http://') || current.imageUrl.startsWith('https://') || current.imageUrl.startsWith('data:image/')) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
     const editor = isAdmin() ? `
       <section class="card gazetta-editor">
         <div class="gazetta-editor-head"><div><small>REDAZIONE</small><h2>Scrivi l’edizione</h2></div><span>EDITOR</span></div>

@@ -2384,3 +2384,132 @@ html, body {
   display: none !important;
 }
 
+
+
+/* TATTICHE UI refinement — responsive backdrop, editor space, archive preview */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  background-size: 100% auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-color: #100819 !important;
+}
+.tactics-screen .tactics-archive-card {
+  display: grid;
+  grid-template-columns: minmax(72px, 94px) minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+.tactics-screen .tactics-card-open {
+  display: contents;
+}
+.tactics-screen .tactics-thumb {
+  position: relative;
+  display: flex;
+  aspect-ratio: 1.15 / 1;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 12px;
+  background: repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 12%,transparent 12% 24%),linear-gradient(145deg,#27995a,#0d6134) !important;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.08);
+}
+.tactics-screen .tactics-thumb .thumb-pitch-lines {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid rgba(255,255,255,.75);
+  pointer-events: none;
+}
+.tactics-screen .tactics-thumb .thumb-pitch-lines:before {
+  content: "";
+  position: absolute;
+  top: 0; left: 22%; right: 22%; height: 23%;
+  border: 1px solid rgba(255,255,255,.75); border-top: 0;
+}
+.tactics-screen .tactics-thumb b {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(17px,4vw,25px);
+  filter: drop-shadow(0 1px 2px #0008);
+}
+.tactics-screen .tactics-thumb small {
+  position: absolute;
+  top: 5px; left: 5px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  background: #5825a7;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 850;
+}
+.tactics-screen .tactics-card-copy { min-width: 0; }
+.tactics-screen .tactics-card-copy b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: clamp(13px,3.5vw,16px);
+  line-height: 1.2;
+}
+.tactics-screen .tactics-card-copy small {
+  display: block;
+  margin-top: 5px;
+  color: #d7cce9;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.tactics-screen .tactics-card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.tactics-screen .tactics-delete {
+  grid-column: 3;
+  justify-self: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+}
+.tactic-editor > .tactics-heading { display: none !important; }
+.tactic-editor .tactic-toolbar,
+.tactic-editor .tactic-formation-tools,
+.tactic-editor .tactic-draw-tools {
+  position: relative;
+  z-index: 2;
+  gap: 8px;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid rgba(167,139,250,.32);
+  border-radius: 14px;
+  background: rgba(15,10,27,.96);
+}
+.tactic-editor .tactic-toolbar button,
+.tactic-editor .tactic-formation-tools button,
+.tactic-editor .tactic-draw-tools button {
+  min-height: 42px;
+  padding: 10px 12px;
+  font-size: clamp(12px,3vw,15px);
+  flex: 1 1 28%;
+}
+.tactic-editor .tactic-formation-tools > span {
+  flex: 1 0 100%;
+  font-size: 12px;
+  font-weight: 850;
+}
+.tactic-editor .tactic-pitch {
+  width: 100% !important;
+  max-height: none !important;
+  aspect-ratio: 1.15 / 1 !important;
+  min-height: 300px !important;
+}
+.tactic-editor .tactic-roster {
+  margin-top: 12px;
+}
+@media (max-width: 420px) {
+  .tactics-screen .tactics-archive-card { grid-template-columns: 72px minmax(0,1fr) auto; gap: 8px; padding: 8px; }
+  .tactics-screen .tactics-card-stats { font-size: 10px; }
+  .tactic-editor .tactic-pitch { min-height: 260px !important; }
+}

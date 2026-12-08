@@ -1024,11 +1024,11 @@
     if(id&&!item) return notFound('Tattica non trovata');
     if(item) {
       const selected=Array.isArray(item.players)?item.players:[], msgs=Array.isArray(item.messages)?item.messages:[];
-      const tokens=selected.map(pid=>{const p=P(pid);if(!p)return '';const roles=playerRoles(p).join(' · ');return `<span class="tactics-player-token"><b>${esc(tacticJersey(p))}</b><small>${esc(p.name)}</small>${roles?`<em>${esc(roles)}</em>`:''}</span>`;}).join('');
+      const tokens=selected.map((pid,i)=>{const p=P(pid);if(!p)return '';const pos=(item.board||{})[pid]||{x:18+(i%3)*32,y:20+Math.floor(i/3)*22};const roles=playerRoles(p),role=(pos.role||roles[0]||''),out=!!role&&!roles.includes(role);return `<span class="tactic-token ${out?'out-role':''}" style="--x:${Number(pos.x)||50}%;--y:${Number(pos.y)||50}%"><b>${esc(tacticJersey(p))}</b><small>${esc(p.name)}</small><em>${esc(role||'')}</em></span>`;}).join('');
       const user=tacticUser(), reaction=item.reactions&&item.reactions[user];
       const likes=Object.values(item.reactions||{}).filter(x=>x==='like').length, dislikes=Object.values(item.reactions||{}).filter(x=>x==='dislike').length;
       return `<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(item.title)}</h1><p>di ${esc(item.author)} · ${esc(item.format||item.formation)}</p></div></header>
-        <section class="tactics-detail card"><div class="tactics-mini-pitch"><div class="tactics-pitch-lines"></div><b>${esc(item.format||item.formation)}</b><div class="tactics-player-grid">${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
+        <section class="tactics-detail card"><div class="tactics-mini-pitch"><div class="tactic-pitch-lines"></div><div class="tactic-player-layer">${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
         <div class="tactics-reactions"><button class="${reaction==='like'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="like">👍 ${likes}</button><button class="${reaction==='dislike'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="dislike">👎 ${dislikes}</button></div>
         <h3>Chat della tattica</h3><div class="tactics-chat">${msgs.map(m=>`<p><b>${esc(m.author)}:</b> ${esc(m.text)}</p>`).join('')||'<p class="muted-s">Ancora nessun messaggio. Avvia la discussione.</p>'}</div><button class="btn primary block" data-act="tactics-chat" data-id="${esc(item.id)}">Scrivi in chat</button></section></div>`;
     }

@@ -1068,8 +1068,9 @@
 
   function showGazettaPopupIfNew() {
     const edition = (S.gazettaEditions || [])[0];
-    if (!edition || !edition.id || pref.get('tanamen_gazetta_last_seen_id') === String(edition.id)) return;
-    const markSeen = () => pref.set('tanamen_gazetta_last_seen_id', String(edition.id));
+    const seenKey = 'tanamen_gazetta_popup_seen_v2';
+    if (!edition || !edition.id || pref.get(seenKey) === String(edition.id)) return;
+    const markSeen = () => pref.set(seenKey, String(edition.id));
     const title = esc(edition.title || 'È arrivata la nuova Gazzettanamen!');
     const intro = esc((edition.body || 'Le notizie, le perle e il dietro le quinte del giovedì.').slice(0, 170));
     const date = esc(edition.date || 'NUOVA EDIZIONE');
@@ -1314,7 +1315,7 @@ toast(err.message || 'Errore notifiche', 'err');
         if(imageUrl&&!/^https?:\/\//i.test(imageUrl))return toast('Inserisci un link immagine valido o carica una foto.','err');
         const id=await Store.saveGazettaEdition({id:S.gazettaEditingId,title,kicker:$('#gazetta-kicker')?.value.trim()||'ULTIMA EDIZIONE',body,playerId:$('#gazetta-player')?.value||'',imageUrl});
         S.gazettaEditions=await Store.getGazettaEditions();S.gazettaLoaded=true;S.gazettaEditingId=id;S.gazettaDraft=null;
-        if (isNewEdition) { pref.set('tanamen_gazetta_last_seen_id', String(id)); await sendGazettaPush(title); }
+        if (isNewEdition) { await sendGazettaPush(title); }
         route._keep=true;route();toast('Edizione pubblicata e condivisa con la squadra');
       } catch(e){toast(e.message||'Errore nel salvataggio','err');}
     },

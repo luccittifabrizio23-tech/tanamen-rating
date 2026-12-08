@@ -1018,7 +1018,7 @@
       return `<div class="tactics-screen tactic-editor"><a class="tactics-back" href="#/tattiche">← Annulla</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(title)}</h1><p>Trascina i giocatori sul campo e assegna il ruolo</p></div></header>
         <div class="tactic-toolbar"><button type="button" data-act="tactics-count" data-count="5" class="${n===5?'is-active':''}">5vs5</button><button type="button" data-act="tactics-count" data-count="6" class="${n===6?'is-active':''}">6vs6</button><button type="button" data-act="tactics-clear">Svuota campo</button></div>
         <div class="tactic-formation-tools"><span>Formazione e schemi rapidi</span><button type="button" data-act="tactics-formation" data-formation="2-2">2-2</button><button type="button" data-act="tactics-formation" data-formation="1-2-1">1-2-1</button><button type="button" data-act="tactics-formation" data-formation="3-1">3-1</button><button type="button" data-act="tactics-formation" data-formation="calcio-inizio">Calcio d’inizio</button><button type="button" data-act="tactics-formation" data-formation="contropiede">Contropiede</button></div>
-        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${Object.keys(board).length?'hidden':''}>Aggiungi i giocatori dalla panchina</p></div>
+        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><svg class="tactic-draw-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="tactic-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill="currentColor"/></marker></defs>${(board.drawings||[]).map(d=>`<path class="tactic-draw-path ${esc(d.kind||'pass')}" d="M ${d.x1} ${d.y1} L ${d.x2} ${d.y2}" ${d.kind==='cover'?'':'marker-end="url(#tactic-arrow)"'}/>`).join('')}</svg><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${Object.keys(board).length?'hidden':''}>Aggiungi i giocatori dalla panchina</p></div><div class="tactic-draw-tools"><button type="button" data-act="tactics-draw-mode" data-mode="pass">➜ Passaggio</button><button type="button" data-act="tactics-draw-mode" data-mode="move">↝ Movimento</button><button type="button" data-act="tactics-draw-mode" data-mode="cover">— Copertura</button><button type="button" data-act="tactics-draw-undo">↶ Annulla segno</button><button type="button" data-act="tactics-draw-clear">Cancella segni</button></div>
         <section class="tactic-roster"><h3>Giocatori · ${Object.keys(board).length}/${n}</h3><div class="tactic-roster-list">${rosterHtml||'<p>Nessun giocatore disponibile</p>'}</div></section>
         <button type="button" class="tactics-propose tactic-save" data-act="tactics-save">Salva tattica</button></div>`;
     }
@@ -1218,6 +1218,9 @@
     },
     'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.reactions=t.reactions||{}; const user=tacticUser(), kind=el.dataset.kind; t.reactions[user]=t.reactions[user]===kind?'':kind; saveTactics(items); route(); },
     'tactics-chat': async el => { const text=await promptBox('Chat tattica','Scrivi un messaggio',''); if(!text||!text.trim())return; const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.messages=t.messages||[]; t.messages.push({author:(P(myId())||{}).name||'Giocatore',text:text.trim()}); saveTactics(items); route(); },
+    'tactics-draw-mode': el => { pref.set('tanamen_tactic_draw_mode',el.dataset.mode||''); route._keep=true; route(); },
+    'tactics-draw-undo': () => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5,b=getTacticBoard(n); b.drawings=(b.drawings||[]).slice(0,-1); saveTacticBoard(n,b); route._keep=true; route(); },
+    'tactics-draw-clear': () => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5,b=getTacticBoard(n); b.drawings=[]; saveTacticBoard(n,b); route._keep=true; route(); },
     'tactics-formation': el => {
       const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n), ids=Object.keys(board), kind=el.dataset.formation;
       const shapes={'2-2':[[50,89],[27,66],[73,66],[27,34],[73,34],[50,17]],'1-2-1':[[50,89],[50,67],[25,48],[75,48],[50,28],[50,14]],'3-1':[[50,89],[18,62],[50,62],[82,62],[50,30],[50,14]],'calcio-inizio':[[50,89],[50,51],[26,51],[74,51],[50,32],[50,14]],'contropiede':[[50,89],[22,66],[78,66],[37,32],[63,32],[50,14]]};
@@ -1595,6 +1598,22 @@ toast(err.message || 'Errore notifiche', 'err');
     if (fn) { if (el.tagName === 'A') e.preventDefault(); fn(el, e); }
   });
 
+  let tacticDrawStart = null;
+  document.addEventListener('pointerdown', e => {
+    const pitch=e.target.closest('#tactic-pitch'); const mode=pref.get('tanamen_tactic_draw_mode');
+    if(!pitch||!mode||e.target.closest('[data-tactic-player]')) return;
+    const r=pitch.getBoundingClientRect(); tacticDrawStart={mode,x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))};
+    e.preventDefault();
+  });
+  document.addEventListener('pointerup', e => {
+    if(!tacticDrawStart)return; const start=tacticDrawStart;tacticDrawStart=null;
+    const pitch=document.getElementById('tactic-pitch'); if(!pitch)return; const r=pitch.getBoundingClientRect();
+    const end={x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))};
+    if(Math.hypot(end.x-start.x,end.y-start.y)<3)return;
+    const n=Number(pref.get('tanamen_tactics_count'))===6?6:5,b=getTacticBoard(n);b.drawings=b.drawings||[];
+    b.drawings.push({kind:start.mode,x1:+start.x.toFixed(1),y1:+start.y.toFixed(1),x2:+end.x.toFixed(1),y2:+end.y.toFixed(1)});
+    saveTacticBoard(n,b);route._keep=true;route();
+  });
   let tacticDrag = null;
   document.addEventListener('pointerdown', e => { const token=e.target.closest('[data-tactic-player]'); if(token) tacticDrag={id:token.dataset.tacticPlayer}; });
   document.addEventListener('pointerup', e => {

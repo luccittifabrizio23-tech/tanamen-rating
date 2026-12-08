@@ -2073,3 +2073,17 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
     max-height: 390px !important;
   }
 }
+
+
+/* Final requested asset: background ONLY on the Tattiche landing/archive screen. */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  position: relative;
+  isolation: isolate;
+  background: #100819 url("../assets/52036996-B7B4-4FE6-92A4-579A4B762488.png") center top / cover no-repeat !important;
+  background-attachment: scroll !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::before,
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::after {
+  content: none !important;
+  display: none !important;
+}

@@ -2243,3 +2243,44 @@ body { overflow-y: auto; }
   .tactics-heading h1 { font-size: clamp(18px,5vw,25px); }
   .tactics-heading p { font-size: 11px; }
 }
+
+
+/* TATTICHE — compact CTA and restore document scrolling */
+.tactics-screen .tactics-propose {
+  width: min(100%, 520px);
+  min-height: 46px;
+  margin: 10px auto 0;
+  padding: 9px 16px;
+  border-radius: 14px;
+  font-size: clamp(16px, 3.8vw, 19px);
+  line-height: 1.15;
+  box-shadow: 0 0 7px #18ff65, 0 0 16px #17ff6528, inset 0 0 10px #15ff6112;
+}
+.tactics-screen .tactics-propose span { display: none !important; }
+.tactics-screen .tactics-propose::first-letter { margin: 0; }
+.tactics-screen .tactics-archive { margin-top: 14px; }
+
+/* Keep the page itself scrollable; only the bottom navigation stays fixed. */
+html, body {
+  height: auto !important;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+#shell {
+  height: auto !important;
+  min-height: 100vh;
+  overflow: visible !important;
+}
+#view {
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+  padding-bottom: calc(var(--tabh) + 52px + var(--safe-b));
+}
+.tactics-screen {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: calc(var(--tabh) + 44px + var(--safe-b));
+}

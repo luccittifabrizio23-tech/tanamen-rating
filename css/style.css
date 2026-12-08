@@ -2018,3 +2018,58 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
   position: relative;
   z-index: 1;
 }
+
+
+/* Final Tattiche layout corrections: compact half-pitch editor and exact requested background asset. */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  background: #100819 url("../assets/campo-tattiche.jpg") center top / cover no-repeat !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::before {
+  content: none !important;
+  display: none !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) > * {
+  z-index: auto;
+  position: relative;
+}
+.tactic-editor .tactic-pitch {
+  width: 100% !important;
+  aspect-ratio: 1.28 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 340px !important;
+  overflow: hidden !important;
+  background-image: url("../assets/campo-tattiche.jpg") !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+/* The editor preview shows one half of the pitch, not the full oversized field. */
+.tactic-editor .tactic-pitch-lines {
+  inset: 3% !important;
+  border: 1.5px solid #fffdf0 !important;
+  background: none !important;
+}
+.tactic-editor .tactic-pitch-lines:before {
+  content: "" !important;
+  left: 20% !important;
+  right: 20% !important;
+  top: 0 !important;
+  height: 23% !important;
+  border: 1.5px solid #fffdf0 !important;
+  border-top: 0 !important;
+}
+.tactic-editor .tactic-pitch-lines:after {
+  content: "" !important;
+  width: 22% !important;
+  top: 100% !important;
+  left: 50% !important;
+  transform: translate(-50%,-50%) !important;
+  border: 1.5px solid #fffdf0 !important;
+}
+@media (min-width: 700px) {
+  .tactic-editor .tactic-pitch {
+    aspect-ratio: 1.45 !important;
+    max-height: 390px !important;
+  }
+}

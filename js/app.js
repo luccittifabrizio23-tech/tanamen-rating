@@ -1070,20 +1070,35 @@
     const edition = (S.gazettaEditions || [])[0];
     if (!edition || !edition.id || pref.get('tanamen_gazetta_last_seen_id') === String(edition.id)) return;
     const markSeen = () => pref.set('tanamen_gazetta_last_seen_id', String(edition.id));
+    const title = esc(edition.title || 'È arrivata la nuova Gazzettanamen!');
+    const intro = esc((edition.body || 'Le notizie, le perle e il dietro le quinte del giovedì.').slice(0, 170));
+    const date = esc(edition.date || 'NUOVA EDIZIONE');
     const popup = modal({
-      title: 'È arrivata la Gazzettanamen!',
+      title: 'Novità · La nuova Gazzettanamen è qui!',
       html: `<div class="gazetta-launch">
-        <div class="gazetta-launch-art"><img src="assets/condor-user-standard.png" alt="Professor Condor" loading="lazy"></div>
-        <div class="gazetta-launch-copy">
-          <div class="gazetta-launch-eyebrow">È ARRIVATA LA</div>
-          <h2>Gazzettanamen</h2>
-          <p class="gazetta-launch-tagline">Il giornale ufficiale del Tanamen</p>
-          <div class="gazetta-launch-new"><span aria-hidden="true">♧</span><strong>Nuova edizione disponibile!</strong></div>
+        <div class="gazetta-launch-paper">
+          <div class="gazetta-launch-stamp">✦ NOVITÀ ✦</div>
+          <div class="gazetta-launch-mast">
+            <div class="gazetta-launch-brand"><span>IL GIORNALE UFFICIALE DEL TANAMEN</span><strong>GAZZETTA<span>NAMEN</span></strong><small>EDIZIONE SPECIALE · ${date}</small></div>
+          </div>
+          <div class="gazetta-launch-ribbon">LA NUOVA GAZZETTANAMEN È QUI!</div>
+          <div class="gazetta-launch-story">
+            <div class="gazetta-launch-story-copy">
+              <h2>${title}</h2><p>${intro}</p>
+            </div>
+            ${edition.imageUrl && /^(https?:|data:image\/)/i.test(edition.imageUrl) ? `<img class="gazetta-launch-photo" src="${esc(edition.imageUrl)}" alt="Foto dell'edizione" loading="lazy">` : '<div class="gazetta-launch-photo-placeholder" aria-hidden="true">⚽</div>'}
+          </div>
+          <div class="gazetta-launch-rubrics">
+            <div><i>▤</i><b>Le pagelle</b><small>I voti della serata</small></div>
+            <div><i>☻</i><b>Le paperate</b><small>Gli errori memorabili</small></div>
+            <div><i>🏆</i><b>La miglior giocata</b><small>Il momento da applausi</small></div>
+          </div>
         </div>
+        <p class="gazetta-launch-caption">Le notizie, le perle e i retroscena del giovedì.</p>
       </div>`,
       actions: [
         { label: 'Dopo', cls: 'ghost', onClick: api => { markSeen(); api.close(); } },
-        { label: 'Scopri l’ultimo articolo', cls: 'primary', onClick: api => { markSeen(); api.close(); location.hash = '#/gazzettanamen'; } },
+        { label: 'Vai alla Gazzettanamen', cls: 'primary', onClick: api => { markSeen(); api.close(); location.hash = '#/gazzettanamen'; } },
       ],
     });
     popup.el.querySelector('.modal')?.classList.add('gazetta-launch-modal');

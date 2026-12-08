@@ -2152,3 +2152,94 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
   opacity:.30;
   filter:blur(1px);
 }
+
+
+/* TATTICHE — leggibilità dei titoli e scorrimento naturale */
+.tactics-screen {
+  min-height: 0;
+  padding-bottom: calc(28px + var(--safe-b, 0px));
+}
+.tactics-back {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 1px solid rgba(226,205,255,.55);
+  border-radius: 999px;
+  background: rgba(13,8,24,.88);
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px #000;
+  box-shadow: 0 3px 12px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.tactics-heading {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 15px;
+  background: linear-gradient(100deg,rgba(8,6,16,.88),rgba(8,6,16,.58));
+  box-shadow: 0 5px 18px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.tactics-heading h1 {
+  color: #fff !important;
+  font-size: clamp(20px,5.2vw,30px);
+  line-height: 1.08;
+  font-weight: 950;
+  letter-spacing: -.025em;
+  -webkit-text-stroke: .35px rgba(0,0,0,.7);
+  text-shadow: 0 2px 3px #000,0 0 12px rgba(0,0,0,.95);
+}
+.tactics-heading p {
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 750;
+  text-shadow: 0 1px 3px #000,0 0 8px #000;
+}
+.tactics-propose {
+  display: block;
+  width: min(100%, 560px);
+  min-height: 52px;
+  margin: 12px auto 0;
+  padding: 11px 16px;
+  border-radius: 15px;
+  font-size: clamp(16px,4vw,20px);
+  line-height: 1.2;
+  box-shadow: 0 0 8px #18ff65,0 0 18px #17ff6530,inset 0 0 12px #15ff6118;
+}
+.tactics-propose span { font-size: 24px; margin-right: 6px; }
+.tactics-screen .tactics-archive { margin-top: 16px; }
+.tactics-screen .tactics-archive-head h2 {
+  color: #fff;
+  text-shadow: 0 2px 3px #000,0 0 10px #000;
+}
+.tactics-screen .tactics-archive-head>span {
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #000;
+}
+html { scroll-behavior: smooth; }
+body { overflow-y: auto; }
+#view {
+  min-height: 0;
+  padding-bottom: calc(96px + var(--safe-b, 0px));
+  scroll-margin-top: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.tactics-screen .tactics-detail {
+  overflow: visible;
+}
+@media (max-width: 699px) {
+  .tactics-screen { padding-bottom: calc(24px + var(--safe-b, 0px)); }
+  .tactics-heading h1 { font-size: clamp(18px,5vw,25px); }
+  .tactics-heading p { font-size: 11px; }
+}

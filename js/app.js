@@ -1606,7 +1606,7 @@ toast(err.message || 'Errore notifiche', 'err');
   document.addEventListener('change', e => {
     if(e.target.matches('[data-tactic-role-select]')) {
       const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, id=e.target.dataset.tacticRoleSelect;
-      const board=getTacticBoard(n); if(!board[id])board[id]={x:50,y:50};
+      const board=getTacticBoard(n); if(!board[id])return toast('Aggiungi prima il giocatore al campo.','err');
       board[id].role=e.target.value; saveTacticBoard(n,board); route._keep=true; route();
     }
   });

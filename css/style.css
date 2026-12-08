@@ -1831,3 +1831,39 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 @keyframes tacticsGlow{50%{box-shadow:0 0 18px #18ff65,0 0 44px #17ff6555,inset 0 0 22px #15ff6128}}
 @media(min-width:650px){.tactics-screen{max-width:760px;margin:auto}.tactics-archive{padding:18px}.tactics-archive-card{padding:13px}.tactics-thumb{flex-basis:82px;height:92px}}
 @media(prefers-reduced-motion:reduce){.tactics-propose{animation:none}.tactics-archive-card{transition:none}}
+
+
+/* TATTICHE — editor pulito e lavagna interattiva */
+.tactic-editor .tactics-heading{margin-bottom:14px}
+.tactic-toolbar{display:flex;gap:8px;margin:0 0 12px}
+.tactic-toolbar button{flex:1;padding:10px 12px;border:1px solid #77459b;border-radius:12px;background:#1a1025;color:#e9d8fa;font-weight:800}
+.tactic-toolbar button.is-active{border-color:#47ff91;background:#0d2819;color:#b8ffd2;box-shadow:0 0 12px #22ff7740}
+.tactic-pitch{aspect-ratio:3/4;max-height:none;border:1px solid #fff9;border-radius:12px;background-color:#126a37;background-image:linear-gradient(#0000,#0000),url("../assets/tattiche-lavagna-verde.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 8px 26px #0005}
+.tactic-pitch:before{display:none}
+.tactic-pitch-lines{position:absolute;inset:2.5%;border:2px solid #ffffffd9;border-radius:2px;pointer-events:none}
+.tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffd9}
+.tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffd9;border-radius:50%}
+.tactic-player-layer{position:absolute;inset:0}
+.tactic-token{width:42px;height:42px;padding:0;border-color:#fff;background:#5d2c9b;box-shadow:0 2px 9px #0009;z-index:2}
+.tactic-token b{font-size:15px;line-height:1}
+.tactic-token small{top:calc(100% + 3px);font-size:10px;padding:2px 4px;border-radius:4px;background:#07170fe8;text-shadow:none}
+.tactic-token em{position:absolute;top:calc(100% + 18px);font-size:8px;font-style:normal;white-space:nowrap;color:#d7ffe5;text-shadow:0 1px 3px #000}
+.tactic-token.out-role{background:#d32f45;border-color:#ffb5bd}
+.tactic-roster-list{grid-template-columns:1fr}
+.tactic-roster-player{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:7px}
+.tactic-roster-drag{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;color:inherit;text-align:left;touch-action:none}
+.tactic-roster-drag b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#562d9d;color:white}
+.tactic-roster-drag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.tactic-roster-player select{max-width:145px;min-width:90px;padding:7px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--tx);font-size:11px}
+.tactic-add-player{padding:7px 10px;border:1px solid #47c987;border-radius:8px;background:#0b2417;color:#b8ffd2;font-weight:800}
+.tactic-save{margin-top:16px}
+.tactics-archive-card{display:flex;align-items:stretch}
+.tactics-card-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.tactics-delete{align-self:center;flex:none;padding:8px;border:1px solid #71384d;border-radius:9px;background:#28101a;color:#ff9aa8}
+.tactics-archive-head h2{display:flex;align-items:center;gap:7px}
+.tactics-folder{color:#c56bff;font-size:23px}
+.tactics-detail{position:relative;overflow:hidden;background:linear-gradient(#160d20e8,#0b0810ed),url("../assets/tattiche-sfondo-viola.jpg") center/cover no-repeat;border-color:#9c4ee1}
+.tactics-mini-pitch{background-color:#126a37;background-image:url("../assets/tattiche-lavagna-verde.jpg");background-size:cover;background-position:center}
+.tactics-icon{font-size:31px}
+@media(min-width:700px){.tactic-pitch{aspect-ratio:1.15}.tactic-roster-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tactic-token,.tactic-add-player{transition:none}}

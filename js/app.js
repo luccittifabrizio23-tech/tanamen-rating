@@ -401,7 +401,7 @@
       <span class="gazetta-link-copy"><small>NUOVA SEZIONE</small><b>Gazzettanamen</b><span>Il giornale ufficiale del Tanamen</span></span>
       <span class="gazetta-link-tag">NUOVO</span>${ic('chev',16)}
     </a>`;
-    h += `<a class="card tactics-home-link" href="#/tattiche"><span class="tactics-home-ball">♟</span><span class="tactics-home-copy"><small>MODALITÀ GIOVEDÌ</small><b>TATTICHE</b><span>Disegna la formazione e prova i ruoli</span></span><span class="tactics-new-tag">NUOVO</span>${ic('chev',16)}</a>`;
+    h += `<a class="card tactics-home-link" href="#/tattiche"><span class="tactics-home-ball" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="7" y="7" width="50" height="50" rx="5"/><path d="M7 23h50M7 40h50M23 7v50M40 7v50"/><path d="M18 18l8 8m20-8-8 8M18 46l8-8m20 8-8-8"/></svg></span><span class="tactics-home-copy"><small>MODALITÀ GIOVEDÌ</small><b>TATTICHE</b><span>Disegna la formazione e prova i ruoli</span></span><span class="tactics-new-tag">NUOVO</span>${ic('chev',16)}</a>`;
     const showingThursday = dashboardStandingTab === 'thursday';
     h += `<section class="dashboard-standings">
       <div class="dashboard-standing-switch" role="group" aria-label="Scegli classifica">

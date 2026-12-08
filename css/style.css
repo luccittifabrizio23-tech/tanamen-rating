@@ -1939,3 +1939,20 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
 }
 .tactics-detail .tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffdf}
 .tactics-detail .tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffdf;border-radius:50%}
+
+/* Tactics refresh: legible saved cards and useful quick formation controls */
+.tactic-formation-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:10px;border:1px solid #714a99;border-radius:14px;background:linear-gradient(140deg,#1c122b,#100c19)}
+.tactic-formation-tools>span{width:100%;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#bda4dc}
+.tactic-formation-tools button{padding:8px 11px;border:1px solid #69458b;border-radius:10px;background:#251735;color:#f4eaff;font-size:12px;font-weight:800;transition:transform .15s,border-color .15s}
+.tactic-formation-tools button:active{transform:scale(.97);border-color:#c49bff}
+.tactics-detail .tactics-mini-pitch{display:block;position:relative;aspect-ratio:3/4;width:100%;min-height:0;max-height:620px;overflow:hidden;border:1px solid #ffffffb8;border-radius:16px;background-color:#07572e;background-image:repeating-linear-gradient(90deg,#0b6a36 0 12.5%,#0d713a 12.5% 25%);box-shadow:inset 0 0 28px #001b0e88,0 10px 24px #0005}
+.tactics-detail .tactic-player-layer{position:absolute;inset:0}
+.tactics-detail .tactic-pitch-lines{display:block!important;position:absolute;inset:2.5%;border:1.5px solid #fffdf0!important;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,transparent calc(50% - .75px),#fffdf0 calc(50% - .75px),#fffdf0 calc(50% + .75px),transparent calc(50% + .75px))!important}
+.tactics-detail .tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px solid #fffdf0}
+.tactics-detail .tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:1.5px solid #fffdf0;border-radius:50%}
+.tactics-detail .tactic-token{width:clamp(28px,7vw,42px);height:clamp(28px,7vw,42px);padding:0;z-index:2;border:2px solid #fff;background:linear-gradient(145deg,#a879ff,#5425a0);box-shadow:0 2px 8px #000b,0 0 12px #a879ff55}
+.tactics-detail .tactic-token b{font-size:clamp(11px,3vw,15px);line-height:1}
+.tactics-detail .tactic-token small{top:calc(100% + 3px);max-width:76px;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;border:1px solid #ffffff24;border-radius:6px;background:#090d0bdf;color:#fff;font-size:clamp(8px,2.4vw,11px);font-weight:800;white-space:nowrap}
+.tactics-detail .tactic-token em{display:none}
+.tactics-detail .tactics-detail-caption{margin:10px 0 0;color:#cbbbe3;font-size:12px}
+@media(min-width:700px){.tactics-detail .tactics-mini-pitch{max-height:660px}}

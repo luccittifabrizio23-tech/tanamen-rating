@@ -401,6 +401,7 @@
       <span class="gazetta-link-copy"><small>NUOVA SEZIONE</small><b>Gazzettanamen</b><span>Il giornale ufficiale del Tanamen</span></span>
       <span class="gazetta-link-tag">NUOVO</span>${ic('chev',16)}
     </a>`;
+    h += `<a class="card tactics-home-link" href="#/tattiche"><span class="tactics-home-ball">♟</span><span class="tactics-home-copy"><small>MODALITÀ GIOVEDÌ</small><b>TATTICHE</b><span>Disegna la formazione e prova i ruoli</span></span><span class="tactics-new-tag">NUOVO</span>${ic('chev',16)}</a>`;
     const showingThursday = dashboardStandingTab === 'thursday';
     h += `<section class="dashboard-standings">
       <div class="dashboard-standing-switch" role="group" aria-label="Scegli classifica">
@@ -997,6 +998,27 @@
     tab5.innerHTML = `${ic(adm ? 'shield' : 'user', 22)}<span>${adm ? 'Admin' : 'Profilo'}</span>`;
   }
 
+
+  /* ---------- Tattiche: prototipo locale ---------- */
+  function viewTactics() {
+    const roster = S.players || [];
+    const count = Number(pref.get('tanamen_tactics_count')) === 6 ? 6 : 5;
+    const roles = ['Attaccante','Difensore','Centrocampista','Portiere'];
+    const saved = (() => { try { return JSON.parse(pref.get('tanamen_tactics_board') || '{}'); } catch (_) { return {}; } })();
+    const board = saved[count] || {};
+    const placed = Object.entries(board).filter(([id]) => roster.some(p => p.id === id));
+    const slots = count === 6 ? 6 : 5;
+    const tokens = placed.map(([id,pos]) => { const p=P(id); if(!p) return ''; const role=(Array.isArray(p.roles)?p.roles:[]).slice(0,2); const wrong=pos.role && role.length && !role.includes(pos.role); return `<button class="tactic-token ${wrong?'out-role':''}" data-tactic-player="${esc(id)}" style="--x:${Math.max(4,Math.min(96,Number(pos.x)||50))}%;--y:${Math.max(4,Math.min(96,Number(pos.y)||50))}%" title="Tocca per selezionare">${esc(String(p.jersey||p.number||'—'))}<small>${esc(p.name)}</small></button>`; }).join('');
+    return `<div class="page-h"><div><a class="tactic-back" href="#/">← Home</a><h1>TATTICHE</h1><p class="muted-s">Prototipo locale · le modifiche restano su questo dispositivo</p></div></div>
+      <section class="card tactic-panel"><div class="tactic-toolbar"><button class="btn ${count===5?'primary':'ghost'} sm" data-act="tactics-count" data-count="5">5v5</button><button class="btn ${count===6?'primary':'ghost'} sm" data-act="tactics-count" data-count="6">6v6</button><button class="btn ghost sm" data-act="tactics-clear">Azzera campo</button></div>
+      <div class="tactic-pitch" id="tactic-pitch" aria-label="Campo tattico"><div class="pitch-midline"></div><div class="pitch-circle"></div><div class="pitch-box pitch-top"></div><div class="pitch-box pitch-bottom"></div>${tokens || '<span class="pitch-hint">Scegli un giocatore dalla rosa per aggiungerlo al campo</span>'}</div>
+      <div class="tactic-roster"><h3>Rosa · tocca un giocatore per aggiungerlo</h3><div class="tactic-roster-list">${roster.map(p=>{const on=!!board[p.id];return `<button class="tactic-roster-player ${on?'is-on':''}" data-act="tactics-add" data-player="${esc(p.id)}"><b>${esc(String(p.jersey||p.number||'—'))}</b><span>${esc(p.name)}</span>${on?'✓':'+'}</button>`;}).join('')}</div></div>
+      <div class="tactic-role-box"><label for="tactic-role-player">Ruoli del giocatore selezionato</label><select id="tactic-role-player">${roster.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="tactic-role-options">${roles.map(role=>`<label><input type="checkbox" data-tactic-role value="${role}"> ${role}</label>`).join('')}</div><p class="muted-s">Massimo due ruoli. Il token diventa rosso se lo posizioni fuori ruolo (se i ruoli sono impostati).</p></div>
+      <p class="tactic-footnote">Questa anteprima salva formazione e ruoli solo nel browser. Chat, permessi, sorteggio portieri e sincronizzazione tra utenti non sono ancora collegati.</p></section>`;
+  }
+  function saveTacticBoard(count, board) { try { const all=JSON.parse(pref.get('tanamen_tactics_board')||'{}'); all[count]=board; pref.set('tanamen_tactics_board',JSON.stringify(all)); } catch (_) {} }
+  function getTacticBoard(count) { try { return JSON.parse(pref.get('tanamen_tactics_board')||'{}')[count]||{}; } catch (_) { return {}; } }
+
   function route() {
     if (!S.user || S.user.needsClaim) return;
     const seg = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -1020,6 +1042,7 @@
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
     else if (a === 'confronto') { tab = 'players'; html = viewComparison(b, c); }
     else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
+    else if (a === 'tattiche') { tab = 'home'; html = viewTactics(); }
     else if (a === 'gazzettanamen') { tab = 'home'; html = viewGazzettanamen(); if (!S.gazettaLoaded && !S.gazettaLoading) { S.gazettaLoading=true; Store.getGazettaEditions().then(items=>{S.gazettaEditions=items;S.gazettaLoaded=true;S.gazettaEditingId=items[0]?.id||null;}).catch(e=>toast('Gazzettanamen: '+e.message,'err')).finally(()=>{S.gazettaLoading=false;if(location.hash==='#/gazzettanamen'){route._keep=true;route();}}); } }
     else if (a === 'pallone-doro') { tab = 'pallone'; html = viewPalloneDoro(); }
     else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
@@ -1155,6 +1178,9 @@
      ====================================================================== */
   let accountMenuModal = null;
   const ACT = {
+    'tactics-count': el => { pref.set('tanamen_tactics_count', el.dataset.count); route._keep=true; route(); },
+    'tactics-add': el => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5; const board=getTacticBoard(n); const id=el.dataset.player; if(board[id]) delete board[id]; else { const occupied=Object.keys(board).length; if(occupied>=n) return toast('Il campo è pieno. Rimuovi prima un giocatore.','err'); board[id]={x:18+(occupied%3)*32,y:20+Math.floor(occupied/3)*22,role:''}; } saveTacticBoard(n,board); route._keep=true; route(); },
+    'tactics-clear': () => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5; saveTacticBoard(n,{}); route._keep=true; route(); },
     refresh: async () => { await showApp(); },
     'toggle-winter': () => {
       if (!winterCanToggle()) return toast('Il tema invernale non è più attivabile dopo il 6 gennaio.', 'err');
@@ -1513,6 +1539,32 @@ toast(err.message || 'Errore notifiche', 'err');
     const fn = ACT[el.dataset.act];
     if (fn) { if (el.tagName === 'A') e.preventDefault(); fn(el, e); }
   });
+
+  let tacticDrag = null;
+  document.addEventListener('pointerdown', e => { const token=e.target.closest('[data-tactic-player]'); if(token) tacticDrag={id:token.dataset.tacticPlayer,startX:e.clientX,startY:e.clientY,moved:false}; });
+  document.addEventListener('pointerup', e => {
+    if(!tacticDrag) return;
+    const drag=tacticDrag; tacticDrag=null;
+    const pitch=document.getElementById('tactic-pitch'); if(!pitch) return;
+    const rect=pitch.getBoundingClientRect(); if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) return;
+    const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n);
+    if(!board[drag.id]) return;
+    board[drag.id].x=Math.max(4,Math.min(96,((e.clientX-rect.left)/rect.width)*100));
+    board[drag.id].y=Math.max(4,Math.min(96,((e.clientY-rect.top)/rect.height)*100));
+    saveTacticBoard(n,board); route._keep=true; route();
+  });
+  document.addEventListener('change', e => {
+    if(e.target.id==='tactic-role-player' || e.target.matches('[data-tactic-role]')) {
+      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, id=document.getElementById('tactic-role-player')?.value;
+      if(!id) return;
+      const chosen=[...document.querySelectorAll('[data-tactic-role]:checked')].map(x=>x.value);
+      if(chosen.length>2){e.target.checked=false;return toast('Puoi selezionare al massimo due ruoli.','err');}
+      const p=P(id); if(p){p.roles=chosen;try{localStorage.setItem('tanamen_tactics_roles',JSON.stringify({[id]:chosen}));}catch(_){}}
+      const board=getTacticBoard(n); if(board[id]) board[id].role=chosen[0]||''; saveTacticBoard(n,board);
+      route._keep=true; route();
+    }
+  });
+
   document.addEventListener('input', e => {
     const k = e.target.dataset && e.target.dataset.bind;
     if (k && S.form) S.form[k] = e.target.value;

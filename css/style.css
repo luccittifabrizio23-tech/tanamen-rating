@@ -2536,3 +2536,100 @@ html, body {
   .tactics-screen .tactics-archive-card { gap: 7px; }
   .tactics-screen .tactics-delete { flex-basis: 32px; min-width: 32px; min-height: 32px; }
 }
+
+/* Home feature tiles — compact neon icon buttons inspired by the provided reference */
+.dashboard .hall-link,
+.dashboard .gazettanamen-link,
+.dashboard .tactics-home-link,
+#view .hall-link,
+#view .gazettanamen-link,
+#view .tactics-home-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 126px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.07),transparent 65%),#0d0a16;
+  text-decoration: none;
+  isolation: isolate;
+}
+#view .hall-link:before,
+#view .gazettanamen-link:before,
+#view .tactics-home-link:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+#view .hall-link { border: 1px solid #ffc94a; box-shadow: 0 0 7px #ffbd36a6, inset 0 0 16px #ffbd361c; }
+#view .hall-link:before { box-shadow: inset 0 0 18px #ffbd3640, 0 0 14px #ffbd3670; }
+#view .gazettanamen-link { border: 1px solid #d6c9ff; box-shadow: 0 0 8px #c5a5ff99, inset 0 0 16px #c5a5ff16; }
+#view .gazettanamen-link:before { box-shadow: inset 0 0 18px #c5a5ff35, 0 0 14px #c5a5ff55; }
+#view .tactics-home-link { border: 1px solid #2dff7d; box-shadow: 0 0 8px #20ff7a99, inset 0 0 16px #20ff7a16; }
+#view .tactics-home-link:before { box-shadow: inset 0 0 18px #20ff7a35, 0 0 14px #20ff7a55; }
+#view .hall-icon,
+#view .gazetta-paper-icon,
+#view .tactics-home-ball {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  font-size: 34px;
+  background: #17111f;
+}
+#view .hall-icon { color: #ffd45b; border: 1px solid #ffca49; box-shadow: 0 0 16px #ffbd3660; }
+#view .gazetta-paper-icon { color: #eee7ff; border: 1px solid #d6c9ff; box-shadow: 0 0 16px #c5a5ff55; }
+#view .tactics-home-ball { color: #5cff9b; border: 1px solid #2dff7d; box-shadow: 0 0 16px #20ff7a55; }
+#view .tactics-home-ball svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+#view .gazetta-link-copy,
+#view .tactics-home-copy { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+#view .gazetta-link-copy small,
+#view .tactics-home-copy small { font-size: 10px; letter-spacing: .12em; font-weight: 900; }
+#view .gazetta-link-copy b,
+#view .tactics-home-copy b { font-size: 18px; line-height: 1.1; }
+#view .gazetta-link-copy span,
+#view .tactics-home-copy span { font-size: 12px; color: #d7d0e5; line-height: 1.25; }
+#view .gazetta-link-tag,
+#view .tactics-new-tag {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #762cff;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  box-shadow: 0 0 10px #8e3cff88;
+}
+#view .hall-link > svg,
+#view .gazettanamen-link > svg,
+#view .tactics-home-link > svg { margin-left: auto; flex: 0 0 auto; }
+@media (max-width: 480px) {
+  #view .hall-link, #view .gazettanamen-link, #view .tactics-home-link { min-height: 104px; padding: 10px; gap: 10px; }
+  #view .hall-icon, #view .gazetta-paper-icon, #view .tactics-home-ball { flex-basis: 60px; width: 60px; height: 60px; border-radius: 15px; font-size: 28px; }
+  #view .tactics-home-ball svg { width: 44px; height: 44px; }
+  #view .gazetta-link-copy b, #view .tactics-home-copy b { font-size: 16px; }
+}
+
+/* Tactics pitch background asset, proportionally contained inside the playable board */
+.tactic-editor .tactic-pitch {
+  background-image: url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-color: #14251b !important;
+  overflow: hidden;
+}
+.tactic-editor .tactic-pitch-lines {
+  background: transparent !important;
+}
+.tactic-editor .tactic-pitch:before,
+.tactic-editor .tactic-pitch:after { pointer-events: none; }

@@ -1016,7 +1016,7 @@
       const likes=Object.values(item.reactions||{}).filter(x=>x==='like').length, dislikes=Object.values(item.reactions||{}).filter(x=>x==='dislike').length;
       return `<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a>
         <header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(item.title)}</h1><p>di ${esc(item.author)} · ${esc(item.formation)}</p></div></header>
-        <section class="tactics-detail card"><div class="tactics-mini-pitch"><div class="tactics-pitch-lines"></div><span class="tactics-pitch-ball">⚽</span><b>${esc(item.formation)}</b><div class="tactics-player-grid">${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
+        <section class="tactics-detail card">${[item.photo1,item.photo2].filter(url=>url&&/^https?:/.test(url)).map((url,i)=>`<img class="tactics-photo" src="${esc(url)}" alt="Foto tattica ${i+1}" loading="lazy">`).join('')}<div class="tactics-mini-pitch"><div class="tactics-pitch-lines"></div><span class="tactics-pitch-ball">⚽</span><b>${esc(item.formation)}</b><div class="tactics-player-grid">${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
         <div class="tactics-reactions"><button class="${reaction==='like'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="like">👍 ${likes}</button><button class="${reaction==='dislike'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="dislike">👎 ${dislikes}</button></div>
         <h3>Chat della tattica</h3><div class="tactics-chat">${msgs.map(m=>`<p><b>${esc(m.author)}:</b> ${esc(m.text)}</p>`).join('')||'<p class="muted-s">Ancora nessun messaggio. Avvia la discussione.</p>'}</div>
         <button class="btn primary block" data-act="tactics-chat" data-id="${esc(item.id)}">Scrivi in chat</button></section></div>`;
@@ -1196,7 +1196,11 @@
       const chosen=await promptBox('Giocatori in campo','Scrivi i nomi separati da virgola. I ruoli sono quelli già salvati nelle schede giocatore.\n\n'+names,'');
       if(chosen===null)return;
       const players=chosen.split(',').map(s=>s.trim()).filter(Boolean).map(name=>roster.find(p=>p.name.toLowerCase()===name.toLowerCase())).filter(Boolean).map(p=>p.id);
-      const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:new Date().toLocaleDateString('it-IT'),players,reactions:{},messages:[]});
+      const photo1=await promptBox('Prima foto (facoltativa)','Incolla il link https:// della prima foto',''); if(photo1===null)return;
+      const photo2=await promptBox('Seconda foto (facoltativa)','Incolla il link https:// della seconda foto',''); if(photo2===null)return;
+      const validPhoto=url=>!url||/^https?:/.test(url.trim());
+      if(!validPhoto(photo1)||!validPhoto(photo2))return toast('Le foto devono avere un link http:// o https:// valido.','err');
+      const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:new Date().toLocaleDateString('it-IT'),players,photo1:photo1.trim(),photo2:photo2.trim(),reactions:{},messages:[]});
       saveTactics(items); route();
     },
     'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.reactions=t.reactions||{}; const user=tacticUser(), kind=el.dataset.kind; t.reactions[user]=t.reactions[user]===kind?'':kind; saveTactics(items); route(); },

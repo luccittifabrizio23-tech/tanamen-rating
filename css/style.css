@@ -1965,3 +1965,21 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
 .tactic-draw-tools button{flex:1 1 28%;min-width:0;padding:9px 7px;border:1px solid #4d3968;border-radius:10px;background:#21162e;color:#eaddfa;font-size:11px;font-weight:800}
 .tactic-draw-tools button:active{border-color:#b980ff;background:#39204d}
 .tactic-editor[data-draw-mode] #tactic-pitch{cursor:crosshair}
+
+
+/* TATTICHE: usa l'asset viola completo come sfondo della schermata principale.
+   I pseudo-elementi precedenti venivano coperti da altri livelli della pagina. */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  position: relative;
+  isolation: isolate;
+  background: #100819 url("../assets/tattiche-sfondo-viola.jpg") center top / cover no-repeat !important;
+  background-attachment: scroll !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::before,
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::after {
+  content: none !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) > * {
+  position: relative;
+  z-index: 1;
+}

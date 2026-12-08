@@ -2089,19 +2089,14 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
 }
 
 
-/* TATTICHE — campo con texture dedicata e aure dietro i personaggi */
-.tactic-editor .tactic-pitch,
-.tactics-mini-pitch {
-  background-color: #126a37;
-  background-image:
-    linear-gradient(rgba(7,22,14,.12),rgba(7,22,14,.12)),
-    url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png");
-  background-size: 100% 100%, 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-.tactic-editor .tactic-pitch {
-  background-size: 100% 100%, 100% 100%;
+/* Keep the editor's original pitch. Use the supplied artwork only in saved-tactic previews. */
+.tactics-detail .tactics-mini-pitch,
+.tactics-screen .tactics-thumb {
+  background-color: #126a37 !important;
+  background-image: url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
 .tactics-mini-pitch {
   position: relative;
@@ -2657,4 +2652,16 @@ html, body {
     min-height: calc(100vh - 130px) !important;
     min-height: calc(100dvh - 130px) !important;
   }
+}
+
+
+/* Preview-only asset override: no change to the live tactics editor. */
+.tactics-detail .tactics-mini-pitch {
+  background: #126a37 url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") center / 100% 100% no-repeat !important;
+}
+.tactics-detail .tactics-mini-pitch .tactic-pitch-lines {
+  display: none !important;
+}
+.tactics-screen .tactics-thumb {
+  background: #126a37 url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") center / 100% 100% no-repeat !important;
 }

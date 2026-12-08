@@ -2087,3 +2087,52 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
   content: none !important;
   display: none !important;
 }
+
+
+/* TATTICHE — campo con texture dedicata e aure dietro i personaggi */
+.tactic-editor .tactic-pitch,
+.tactics-mini-pitch {
+  background-color: #126a37;
+  background-image:
+    linear-gradient(rgba(7,22,14,.12),rgba(7,22,14,.12)),
+    url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png");
+  background-size: 100% 100%, 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.tactic-editor .tactic-pitch {
+  background-size: 100% 100%, 100% 100%;
+}
+.tactics-mini-pitch {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Due aure morbide, dietro granchio e polpo: decorative, non invadono il campo */
+.tactics-screen:not(.tactic-editor):before {
+  background-image:
+    radial-gradient(ellipse at 18% 21%, rgba(255,104,181,.25) 0%, rgba(255,104,181,.09) 16%, transparent 34%),
+    radial-gradient(ellipse at 82% 21%, rgba(105,154,255,.25) 0%, rgba(105,154,255,.09) 16%, transparent 34%),
+    linear-gradient(180deg,rgba(5,3,10,.34),rgba(5,3,10,.76) 58%,rgba(5,3,10,.94)),
+    url("../assets/tattiche-sfondo-viola.jpg");
+  background-size: 100% 100%,100% 100%,cover,cover;
+}
+.tactics-screen:not(.tactic-editor):after {
+  opacity: .38;
+  filter: blur(1px);
+}
+.tactics-detail .tactics-heading {
+  margin-bottom: 10px;
+}
+.tactics-detail .tactics-heading h1 {
+  font-size: clamp(14px,3.8vw,20px);
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.tactics-detail .tactics-heading p {
+  font-size: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactics-screen:before,.tactics-screen:after { animation:none; }
+}

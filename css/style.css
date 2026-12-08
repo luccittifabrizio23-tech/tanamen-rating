@@ -1805,7 +1805,7 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .tactics-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border:2px solid #35ff89;border-radius:12px;color:#55ffa0;font-size:34px;box-shadow:0 0 16px #2bff8a75,inset 0 0 12px #20a85c33}
 .tactics-heading h1{margin:0;color:#fff;font-size:clamp(28px,7vw,40px);font-weight:900;font-style:italic;letter-spacing:-.04em;text-shadow:0 0 16px #b85aff44}
 .tactics-heading p{margin:4px 0 0;color:#c9b3df;font-size:12px}
-.tactics-propose{width:100%;min-height:70px;border:2px solid #35ff78;border-radius:20px;background:linear-gradient(110deg,#06190e,#07110c);color:white;font-size:clamp(20px,5vw,27px);font-weight:850;box-shadow:0 0 12px #18ff65,0 0 32px #17ff6544,inset 0 0 18px #15ff6122;animation:tacticsGlow 3s ease-in-out infinite}
+.tactics-propose{margin-top:12px;width:100%;min-height:70px;border:2px solid #35ff78;border-radius:20px;background:linear-gradient(110deg,#06190e,#07110c);color:white;font-size:clamp(20px,5vw,27px);font-weight:850;box-shadow:0 0 12px #18ff65,0 0 32px #17ff6544,inset 0 0 18px #15ff6122;animation:tacticsGlow 3s ease-in-out infinite}
 .tactics-propose span{font-size:34px;vertical-align:-3px;margin-right:8px}
 .tactics-archive{margin-top:24px;padding:12px 10px 14px;border:1px solid #9c3dff;border-radius:22px;background:linear-gradient(145deg,#191020f2,#090710f5);box-shadow:0 0 18px #b72fff44,inset 0 0 16px #a32aff14}
 .tactics-archive-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 14px}

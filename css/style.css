@@ -1956,3 +1956,12 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
 .tactics-detail .tactic-token em{display:none}
 .tactics-detail .tactics-detail-caption{margin:10px 0 0;color:#cbbbe3;font-size:12px}
 @media(min-width:700px){.tactics-detail .tactics-mini-pitch{max-height:660px}}
+
+.tactic-draw-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:#fff;pointer-events:none;z-index:2}
+.tactic-draw-path{fill:none;stroke:currentColor;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000b)}
+.tactic-draw-path.move{stroke:#f6d36c;stroke-dasharray:2.2 1.8}
+.tactic-draw-path.cover{stroke:#8be8ff;stroke-dasharray:1.3 1.4;marker-end:none}
+.tactic-draw-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px;padding:10px;border:1px solid #392950;border-radius:13px;background:#120d1c}
+.tactic-draw-tools button{flex:1 1 28%;min-width:0;padding:9px 7px;border:1px solid #4d3968;border-radius:10px;background:#21162e;color:#eaddfa;font-size:11px;font-weight:800}
+.tactic-draw-tools button:active{border-color:#b980ff;background:#39204d}
+.tactic-editor[data-draw-mode] #tactic-pitch{cursor:crosshair}

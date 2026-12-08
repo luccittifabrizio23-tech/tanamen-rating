@@ -1874,3 +1874,37 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .tactic-add-player:active{transform:scale(.96)}
 
 .tactics-detail .tactics-mini-pitch{position:relative;overflow:hidden}.tactics-detail .tactic-player-layer{position:absolute;inset:0}.tactic-pitch-lines{display:none}
+
+
+/* Lavagna tattica: campo nitido e leggibile, senza texture sfocata */
+.tactic-editor .tactic-pitch{
+  aspect-ratio:3/4!important;
+  max-height:none!important;
+  background-color:#126a37!important;
+  background-image:
+    linear-gradient(#ffffffd9,#ffffffd9),
+    linear-gradient(90deg,transparent calc(50% - 1px),#ffffffd9 calc(50% - 1px),#ffffffd9 calc(50% + 1px),transparent calc(50% + 1px)),
+    radial-gradient(circle at center,transparent 0 13.5%,#ffffffd9 13.7% 14.1%,transparent 14.3%),
+    linear-gradient(90deg,transparent 20%,#ffffffd9 20% calc(20% + 2px),transparent calc(20% + 2px) 80%,#ffffffd9 80% calc(80% + 2px),transparent calc(80% + 2px)),
+    linear-gradient(0deg,transparent 18%,#ffffffd9 18% calc(18% + 2px),transparent calc(18% + 2px) 82%,#ffffffd9 82% calc(82% + 2px),transparent calc(82% + 2px)),
+    repeating-linear-gradient(90deg,#0b6a36 0 12.5%,#0d713a 12.5% 25%);
+  background-size:calc(100% - 4.5%),100%,100%,100%,100%,100%;
+  background-position:center,center,center,center,center,center;
+  background-repeat:no-repeat;
+  box-shadow:0 8px 26px #0005;
+}
+.tactic-editor .tactic-pitch-lines{display:block!important;inset:2.5%;border:2px solid #ffffffdf!important;pointer-events:none}
+.tactic-editor .tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;height:0;border-top:2px solid #ffffffdf!important;box-shadow:none!important}
+.tactic-editor .tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffdf;border-radius:50%;box-shadow:none!important}
+.tactic-editor .tactic-pitch-lines{background:none!important;outline:none!important}
+.tactic-editor .tactic-token{z-index:3}
+.tactics-detail .tactics-mini-pitch{background-image:none!important;background-color:#126a37!important;background-image:
+  linear-gradient(#ffffffd9,#ffffffd9),
+  linear-gradient(90deg,transparent calc(50% - 1px),#ffffffd9 calc(50% - 1px),#ffffffd9 calc(50% + 1px),transparent calc(50% + 1px)),
+  radial-gradient(circle at center,transparent 0 13.5%,#ffffffd9 13.7% 14.1%,transparent 14.3%),
+  repeating-linear-gradient(90deg,#0b6a36 0 12.5%,#0d713a 12.5% 25%)!important;
+background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:center!important;background-repeat:no-repeat!important}
+.tactics-detail .tactic-pitch-lines{display:block!important;position:absolute;inset:2.5%;border:2px solid #ffffffdf!important;pointer-events:none}
+.tactics-detail .tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffdf}
+.tactics-detail .tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffdf;border-radius:50%}
+@media(min-width:700px){.tactic-editor .tactic-pitch{aspect-ratio:3/4!important}}

@@ -2619,17 +2619,15 @@ html, body {
   #view .gazetta-link-copy b, #view .tactics-home-copy b { font-size: 16px; }
 }
 
-/* Tactics pitch background asset, proportionally contained inside the playable board */
-.tactic-editor .tactic-pitch {
+/* Use the requested artwork only in archive preview cards; keep the editor's original pitch background. */
+.tactics-screen .tactics-thumb {
   background-image: url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") !important;
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
   background-color: #14251b !important;
-  overflow: hidden;
 }
-.tactic-editor .tactic-pitch-lines {
-  background: transparent !important;
+.tactics-screen .tactics-thumb .thumb-pitch-lines,
+.tactics-screen .tactics-thumb > b {
+  display: none !important;
 }
-.tactic-editor .tactic-pitch:before,
-.tactic-editor .tactic-pitch:after { pointer-events: none; }

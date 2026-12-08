@@ -1004,6 +1004,7 @@
   function saveTactics(items) { pref.set('tanamen_tactics_archive', JSON.stringify(items)); }
   function tacticUser() { return String(myId() || 'guest'); }
   function getTacticBoard(n) { try { return JSON.parse(pref.get('tanamen_tactic_board_'+n) || '{}'); } catch (_) { return {}; } }
+  function tacticPlayerIds(board) { return Object.keys(board || {}).filter(id => id !== 'drawings'); }
   function saveTacticBoard(n, board) { pref.set('tanamen_tactic_board_'+n, JSON.stringify(board)); }
   function tacticRoleList(player) { return playerRoles(player); }
   function tacticJersey(p) { return String(p.jerseyNumber ?? p.jersey ?? p.number ?? '—'); }
@@ -1018,8 +1019,8 @@
       return `<div class="tactics-screen tactic-editor"><a class="tactics-back" href="#/tattiche">← Annulla</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(title)}</h1><p>Trascina i giocatori sul campo e assegna il ruolo</p></div></header>
         <div class="tactic-toolbar"><button type="button" data-act="tactics-count" data-count="5" class="${n===5?'is-active':''}">5vs5</button><button type="button" data-act="tactics-count" data-count="6" class="${n===6?'is-active':''}">6vs6</button><button type="button" data-act="tactics-clear">Svuota campo</button></div>
         <div class="tactic-formation-tools"><span>Formazione e schemi rapidi</span><button type="button" data-act="tactics-formation" data-formation="2-2">2-2</button><button type="button" data-act="tactics-formation" data-formation="1-2-1">1-2-1</button><button type="button" data-act="tactics-formation" data-formation="3-1">3-1</button><button type="button" data-act="tactics-formation" data-formation="calcio-inizio">Calcio d’inizio</button><button type="button" data-act="tactics-formation" data-formation="contropiede">Contropiede</button></div>
-        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><svg class="tactic-draw-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="tactic-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill="currentColor"/></marker></defs>${(board.drawings||[]).map(d=>`<path class="tactic-draw-path ${esc(d.kind||'pass')}" d="M ${d.x1} ${d.y1} L ${d.x2} ${d.y2}" ${d.kind==='cover'?'':'marker-end="url(#tactic-arrow)"'}/>`).join('')}</svg><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${Object.keys(board).length?'hidden':''}>Aggiungi i giocatori dalla panchina</p></div><div class="tactic-draw-tools"><button type="button" data-act="tactics-draw-mode" data-mode="pass">➜ Passaggio</button><button type="button" data-act="tactics-draw-mode" data-mode="move">↝ Movimento</button><button type="button" data-act="tactics-draw-mode" data-mode="cover">— Copertura</button><button type="button" data-act="tactics-draw-undo">↶ Annulla segno</button><button type="button" data-act="tactics-draw-clear">Cancella segni</button></div>
-        <section class="tactic-roster"><h3>Giocatori · ${Object.keys(board).length}/${n}</h3><div class="tactic-roster-list">${rosterHtml||'<p>Nessun giocatore disponibile</p>'}</div></section>
+        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><svg class="tactic-draw-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="tactic-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill="currentColor"/></marker></defs>${(board.drawings||[]).map(d=>`<path class="tactic-draw-path ${esc(d.kind||'pass')}" d="M ${d.x1} ${d.y1} L ${d.x2} ${d.y2}" ${d.kind==='cover'?'':'marker-end="url(#tactic-arrow)"'}/>`).join('')}</svg><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${tacticPlayerIds(board).length?'hidden':''}>Aggiungi i giocatori dalla panchina</p></div><div class="tactic-draw-tools"><button type="button" data-act="tactics-draw-mode" data-mode="pass">➜ Passaggio</button><button type="button" data-act="tactics-draw-mode" data-mode="move">↝ Movimento</button><button type="button" data-act="tactics-draw-mode" data-mode="cover">— Copertura</button><button type="button" data-act="tactics-draw-undo">↶ Annulla segno</button><button type="button" data-act="tactics-draw-clear">Cancella segni</button></div>
+        <section class="tactic-roster"><h3>Giocatori · ${tacticPlayerIds(board).length}/${n}</h3><div class="tactic-roster-list">${rosterHtml||'<p>Nessun giocatore disponibile</p>'}</div></section>
         <button type="button" class="tactics-propose tactic-save" data-act="tactics-save">Salva tattica</button></div>`;
     }
     if(id&&!item) return notFound('Tattica non trovata');
@@ -1229,13 +1230,13 @@
     },
     'tactics-count': el => {
       const oldN=Number(pref.get('tanamen_tactics_count'))===6?6:5, n=Number(el.dataset.count)===6?6:5;
-      if(oldN!==n){const oldBoard=getTacticBoard(oldN);pref.set('tanamen_tactic_board_'+n,JSON.stringify(Object.fromEntries(Object.entries(oldBoard).slice(0,n))));pref.set('tanamen_tactic_board_'+oldN,'{}');}
+      if(oldN!==n){const oldBoard=getTacticBoard(oldN);pref.set('tanamen_tactic_board_'+n,JSON.stringify(Object.fromEntries(Object.entries(oldBoard).filter(([id])=>id!=='drawings').slice(0,n))));pref.set('tanamen_tactic_board_'+oldN,'{}');}
       pref.set('tanamen_tactics_count',String(n));route._keep=true;route();
     },
     'tactics-add': el => {
       const n=Number(pref.get('tanamen_tactics_count'))===6?6:5,board=getTacticBoard(n),id=el.dataset.player;
       if(board[id])delete board[id];
-      else {const occupied=Object.keys(board).length;if(occupied>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');const p=P(id),roles=playerRoles(p);const slots=n===6?[[50,88],[25,67],[75,67],[25,42],[75,42],[50,22]]:[[50,88],[30,65],[70,65],[35,35],[65,35]];const [x,y]=slots[occupied]||[50,50];board[id]={x,y,role:roles[0]||''};}
+      else {const occupied=tacticPlayerIds(board).length;if(occupied>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');const p=P(id),roles=playerRoles(p);const slots=n===6?[[50,88],[25,67],[75,67],[25,42],[75,42],[50,22]]:[[50,88],[30,65],[70,65],[35,35],[65,35]];const [x,y]=slots[occupied]||[50,50];board[id]={x,y,role:roles[0]||''};}
       saveTacticBoard(n,board);route._keep=true;route();
     },
     'tactics-clear': () => {const n=Number(pref.get('tanamen_tactics_count'))===6?6:5;saveTacticBoard(n,{});route._keep=true;route();},
@@ -1622,7 +1623,7 @@ toast(err.message || 'Errore notifiche', 'err');
     const pitch=document.getElementById('tactic-pitch'); if(!pitch) return;
     const rect=pitch.getBoundingClientRect(); if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) return;
     const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n);
-    if(!board[drag.id]&&Object.keys(board).length>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');
+    if(!board[drag.id]&&tacticPlayerIds(board).length>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');
     const p=P(drag.id), roles=playerRoles(p);
     board[drag.id]=board[drag.id]||{role:roles[0]||''};
     board[drag.id].x=Math.max(4,Math.min(96,((e.clientX-rect.left)/rect.width)*100));

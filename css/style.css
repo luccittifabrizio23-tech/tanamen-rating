@@ -1867,3 +1867,7 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .tactics-icon{font-size:31px}
 @media(min-width:700px){.tactic-pitch{aspect-ratio:1.15}.tactic-roster-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.tactic-token,.tactic-add-player{transition:none}}
+
+.tactic-token{transition:left .16s ease,top .16s ease,transform .16s ease,box-shadow .16s ease}
+.tactic-token:active{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 16px #b58aff99}
+.tactic-add-player:active{transform:scale(.96)}

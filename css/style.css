@@ -1741,3 +1741,38 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .gazetta-archive-row { display:flex; flex-direction:column; gap:4px; width:100%; padding:13px 4px; text-align:left; color:var(--tx); background:transparent; border:0; cursor:pointer; }
 .gazetta-archive-row + .gazetta-archive-row { border-top:1px solid var(--line); }
 .gazetta-archive-row small { color:var(--tx3); }
+
+/* Popup Gazzettanamen - carta strappata e novità */
+.modal.gazetta-launch-modal{max-width:560px;border:1px solid rgba(201,150,255,.7);background:#17101e;box-shadow:0 0 0 1px #321846,0 0 38px rgba(173,70,255,.34),0 30px 90px #000b;overflow:hidden}
+.gazetta-launch-modal .modal-h{padding:14px 18px 8px;background:#17101e}
+.gazetta-launch-modal .modal-h h3{font-size:clamp(15px,4vw,20px);letter-spacing:0;text-transform:none;color:#f5e9d4}
+.gazetta-launch-modal .modal-b{padding:0 14px 10px}
+.gazetta-launch-modal .modal-f{padding:6px 14px 16px;flex-direction:column}
+.gazetta-launch-modal .modal-f .btn{min-height:46px}
+.gazetta-launch-modal .modal-f .btn.primary{background:linear-gradient(110deg,#8b2be2,#5b168d);box-shadow:0 0 20px #a855f766}
+.gazetta-launch{color:#211923}
+.gazetta-launch-paper{position:relative;padding:14px 13px 13px;background-color:#f0e2c6;background-image:repeating-linear-gradient(0deg,#6e503008 0 1px,transparent 1px 4px),radial-gradient(ellipse at 12% 18%,#fff9,transparent 42%),radial-gradient(ellipse at 90% 80%,#8d63351c,transparent 40%);clip-path:polygon(0 1%,5% 0,13% 1%,22% 0,31% 1%,42% 0,53% 1%,64% 0,75% 1%,88% 0,100% 1%,99% 99%,90% 100%,80% 99%,68% 100%,57% 99%,44% 100%,32% 99%,19% 100%,8% 99%,0 100%);box-shadow:inset 0 0 24px #6c4a2920}
+.gazetta-launch-stamp{display:inline-block;margin:-4px 0 7px;padding:4px 10px;background:#70219d;color:#fff4e8;font:italic 900 13px Georgia,serif;letter-spacing:.13em;transform:rotate(-3deg);box-shadow:2px 3px 0 #411057}
+.gazetta-launch-mast{padding:3px 0 9px;border-bottom:3px double #382b34}
+.gazetta-launch-brand{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.gazetta-launch-brand>span{font:800 8px Georgia,serif;letter-spacing:.16em}
+.gazetta-launch-brand strong{font:900 clamp(29px,8vw,46px)/.92 Georgia,serif;letter-spacing:-.06em;color:#17121b}
+.gazetta-launch-brand strong span{color:#70219d}
+.gazetta-launch-brand small{font:800 8px Georgia,serif;letter-spacing:.15em}
+.gazetta-launch-ribbon{margin:11px 0 9px;padding:6px 8px;background:#70219d;color:#fff4e8;font:italic 900 14px Georgia,serif;text-align:center;letter-spacing:.04em;transform:rotate(-.7deg);box-shadow:2px 3px 0 #411057}
+.gazetta-launch-story{display:grid;grid-template-columns:1.08fr .92fr;gap:10px;align-items:center;padding:0 2px 11px}
+.gazetta-launch-story-copy h2{margin:0 0 6px;font:900 clamp(19px,5vw,27px)/1 Georgia,serif;color:#211827}
+.gazetta-launch-story-copy p{margin:0;font:12px/1.35 Georgia,serif;color:#342832}
+.gazetta-launch-photo{width:100%;height:115px;object-fit:cover;border:5px solid #e8d7b8;outline:1px solid #b69a79;box-shadow:0 4px 9px #0004;transform:rotate(1.7deg)}
+.gazetta-launch-photo-placeholder{display:grid;place-items:center;height:115px;background:linear-gradient(160deg,#282037,#11121d 60%,#583c58);border:5px solid #e8d7b8;color:#dec4ff;font-size:52px;box-shadow:0 4px 9px #0004;transform:rotate(1.7deg)}
+.gazetta-launch-rubrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #9a806c;border-bottom:1px solid #9a806c;padding:9px 0 7px}
+.gazetta-launch-rubrics>div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:0 4px}
+.gazetta-launch-rubrics>div+div{border-left:1px solid #a48d79}
+.gazetta-launch-rubrics i{font-style:normal;color:#70219d;font-size:21px}
+.gazetta-launch-rubrics b{font:900 11px/1.1 Georgia,serif;color:#211827}
+.gazetta-launch-rubrics small{font:10px/1.2 Georgia,serif;color:#5c4a42}
+.gazetta-launch-caption{margin:9px 0 0;text-align:center;color:#d9c5e8;font-size:10px;letter-spacing:.06em}
+@keyframes gazettaPaperIn{0%{opacity:0;transform:translateY(18px) rotate(-1deg) scale(.97)}100%{opacity:1;transform:none}}
+.gazetta-launch-paper{animation:gazettaPaperIn .55s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:390px){.gazetta-launch-story{grid-template-columns:1fr 104px}.gazetta-launch-photo,.gazetta-launch-photo-placeholder{height:104px}.gazetta-launch-rubrics b{font-size:10px}.gazetta-launch-rubrics small{font-size:9px}.gazetta-launch-paper{padding:11px 10px}}
+@media(prefers-reduced-motion:reduce){.gazetta-launch-paper{animation:none}}

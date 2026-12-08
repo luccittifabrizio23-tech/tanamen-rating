@@ -1069,7 +1069,9 @@
   function showGazettaPopupIfNew() {
     const edition = (S.gazettaEditions || [])[0];
     const seenKey = 'tanamen_gazetta_popup_seen_v2';
-    if (!edition || !edition.id || pref.get(seenKey) === String(edition.id)) return;
+    const forcePopup = new URLSearchParams(location.search).has('gazetta-popup');
+    if (forcePopup) history.replaceState(null, '', location.pathname + location.hash);
+    if (!edition || !edition.id || (!forcePopup && pref.get(seenKey) === String(edition.id))) return;
     const markSeen = () => pref.set(seenKey, String(edition.id));
     const title = esc(edition.title || 'È arrivata la nuova Gazzettanamen!');
     const intro = esc((edition.body || 'Le notizie, le perle e il dietro le quinte del giovedì.').slice(0, 170));

@@ -1776,3 +1776,38 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .gazetta-launch-paper{animation:gazettaPaperIn .55s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:390px){.gazetta-launch-story{grid-template-columns:1fr 104px}.gazetta-launch-photo,.gazetta-launch-photo-placeholder{height:104px}.gazetta-launch-rubrics b{font-size:10px}.gazetta-launch-rubrics small{font-size:9px}.gazetta-launch-paper{padding:11px 10px}}
 @media(prefers-reduced-motion:reduce){.gazetta-launch-paper{animation:none}}
+
+
+/* Gazzettanamen landing + animated Hall of Fame */
+.gazetta-home-hero{position:relative;overflow:hidden;padding:22px 18px 24px;border:1px solid rgba(192,148,255,.25);border-radius:24px 24px 0 0;background:linear-gradient(125deg,#4b286d,#301747 58%,#21132f);color:#f4e9ff}
+.gazetta-home-kicker{font-size:11px;letter-spacing:.1em;color:#d9c2f2}
+.gazetta-home-title{margin:8px 0 10px;font:900 clamp(34px,9vw,46px)/.95 Georgia,serif;letter-spacing:-.055em}
+.gazetta-home-title span{color:#d7b4ff}
+.gazetta-home-subtitle{max-width:85%;font-size:13px;color:#e3d3f2}
+.gazetta-home-mark{position:absolute;right:17px;top:50%;transform:translateY(-50%);font-size:48px;color:#fff;opacity:.92}
+.gazetta-home-edition{margin:0 0 18px;padding:18px 16px 16px;border:1px solid #2c2930;border-top:0;border-radius:0 0 24px 24px}
+.gazetta-home-edition-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--tx3);font-size:11px;font-weight:800;letter-spacing:.06em}
+.gazetta-home-date{padding:4px 10px;border-radius:99px;background:var(--bg3);letter-spacing:0;font-weight:600}
+.gazetta-home-edition h1{margin:17px 0 12px;font-size:clamp(23px,6vw,30px);line-height:1.12}
+.gazetta-home-byline{margin:0 0 9px;color:var(--pu2);font-size:11px;font-weight:800;letter-spacing:.07em}
+.gazetta-home-intro{margin:0 0 18px;color:var(--tx2);font-size:14px;line-height:1.5}
+.gazetta-home-rubrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:16px}
+.gazetta-home-rubrics>div{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:0 5px}
+.gazetta-home-rubrics>div+div{border-left:1px solid var(--line)}
+.gazetta-home-rubrics>div>span{font-size:20px;color:var(--pu2)}
+.gazetta-home-rubrics b{font-size:11px;line-height:1.2}
+.gazetta-home-rubrics small{font-size:10px;color:var(--tx3);line-height:1.2}
+.gazetta-home-read{display:flex;align-items:center;justify-content:center;gap:8px}
+.hall-link{position:relative;overflow:hidden;isolation:isolate}
+.hall-link::before{content:"";position:absolute;inset:-60% auto -60% -45%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:hallShine 5.2s ease-in-out infinite;z-index:-1}
+.hall-link .hall-icon{animation:hallCrown 3.2s ease-in-out infinite;transform-origin:50% 65%}
+.hall-card{animation:hallCardIn .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.hall-card:nth-child(2){animation-delay:.09s}.hall-card:nth-child(3){animation-delay:.18s}.hall-card:nth-child(4){animation-delay:.27s}
+.hall-card>span{display:inline-block;animation:hallCrown 3.2s ease-in-out infinite}
+.hall-card:nth-child(2)>span{animation-delay:.3s}.hall-card:nth-child(3)>span{animation-delay:.6s}.hall-card:nth-child(4)>span{animation-delay:.9s}
+@keyframes hallShine{0%,68%,100%{left:-45%}82%{left:125%}}
+@keyframes hallCrown{0%,100%{transform:translateY(0) rotate(0);filter:drop-shadow(0 0 0 transparent)}50%{transform:translateY(-3px) rotate(-4deg);filter:drop-shadow(0 0 8px rgba(196,181,253,.5))}}
+@keyframes hallCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover){.hall-card:hover{transform:translateY(-4px);border-color:rgba(196,181,253,.5);box-shadow:0 12px 26px #0004}}
+@media(max-width:390px){.gazetta-home-hero{padding:19px 14px 20px}.gazetta-home-mark{right:12px;font-size:39px}.gazetta-home-subtitle{max-width:78%}.gazetta-home-edition{padding:15px 13px}}
+@media(prefers-reduced-motion:reduce){.hall-link::before,.hall-link .hall-icon,.hall-card,.hall-card>span{animation:none!important;transition:none!important}}

@@ -2631,3 +2631,30 @@ html, body {
 .tactics-screen .tactics-thumb > b {
   display: none !important;
 }
+
+
+/* Fix archive thumbnail sizing and keep the empty archive backdrop full-height. */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  box-sizing: border-box !important;
+  min-height: calc(100vh - 160px) !important;
+  min-height: calc(100dvh - 160px) !important;
+  padding-bottom: max(28px, calc(24px + var(--safe-b, 0px))) !important;
+  background-size: 100% 100% !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+.tactics-screen:not(.tactic-editor):not(.tactics-detail)::before {
+  background-size: 100% 100%,100% 100%,cover,cover !important;
+}
+.tactics-screen .tactics-thumb {
+  aspect-ratio: 4 / 3 !important;
+  min-height: 0 !important;
+  background: #14251b url("../assets/DDD58563-116D-4396-85EA-3CA83F745ED7.png") center / 100% 100% no-repeat !important;
+}
+.tactics-screen .tactics-thumb small { z-index: 2; }
+@media (max-width: 699px) {
+  .tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+    min-height: calc(100vh - 130px) !important;
+    min-height: calc(100dvh - 130px) !important;
+  }
+}

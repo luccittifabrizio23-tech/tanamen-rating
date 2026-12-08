@@ -2136,3 +2136,19 @@ background-size:calc(100% - 4.5%),100%,100%,100%!important;background-position:c
 @media (prefers-reduced-motion: reduce) {
   .tactics-screen:before,.tactics-screen:after { animation:none; }
 }
+
+/* Aura anche nell'editor: dietro al polpo e al granchio nella testata */
+.tactic-editor:before {
+  display:block!important;
+  background-image:
+    radial-gradient(ellipse at 18% 22%,rgba(255,111,186,.34) 0%,rgba(255,111,186,.12) 18%,transparent 35%),
+    radial-gradient(ellipse at 82% 22%,rgba(112,161,255,.34) 0%,rgba(112,161,255,.12) 18%,transparent 35%),
+    linear-gradient(180deg,rgba(5,3,10,.34),rgba(5,3,10,.76) 58%,rgba(5,3,10,.94)),
+    url("../assets/tattiche-sfondo-viola.jpg");
+  background-size:100% 100%,100% 100%,cover,cover;
+}
+.tactic-editor:after {
+  display:block!important;
+  opacity:.30;
+  filter:blur(1px);
+}

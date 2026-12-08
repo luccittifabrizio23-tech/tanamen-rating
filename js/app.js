@@ -999,34 +999,42 @@
   }
 
 
-  /* ---------- Tattiche: archivio locale di prova ---------- */
+  /* ---------- Tattiche: editor e archivio ---------- */
   function getTactics() { try { return JSON.parse(pref.get('tanamen_tactics_archive') || '[]'); } catch (_) { return []; } }
   function saveTactics(items) { pref.set('tanamen_tactics_archive', JSON.stringify(items)); }
   function tacticUser() { return String(myId() || 'guest'); }
-  function tacticRoleList(player) { return Array.isArray(player && player.roles) ? player.roles.slice(0,2) : []; }
+  function getTacticBoard(n) { try { return JSON.parse(pref.get('tanamen_tactic_board_'+n) || '{}'); } catch (_) { return {}; } }
+  function saveTacticBoard(n, board) { pref.set('tanamen_tactic_board_'+n, JSON.stringify(board)); }
+  function tacticRoleList(player) { return playerRoles(player); }
+  function tacticJersey(p) { return String(p.jerseyNumber ?? p.jersey ?? p.number ?? '—'); }
   function viewTactics(id) {
-    const items=getTactics(), item=id?items.find(x=>x.id===id):null;
+    const items=getTactics(), item=id&&id!=='nuova'?items.find(x=>x.id===id):null;
+    if(id==='nuova') {
+      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n);
+      const roster=(S.players||[]).filter(p=>p.active!==false);
+      const tokens=Object.entries(board).map(([pid,pos])=>{const p=P(pid);if(!p)return '';const roles=playerRoles(p), role=pos.role||roles[0]||'', out=!!role&&!roles.includes(role);return \`<button type="button" class="tactic-token \${out?'out-role':''}" data-tactic-player="\${esc(pid)}" style="--x:\${Number(pos.x)||50}%;--y:\${Number(pos.y)||50}%" aria-label="\${esc(p.name)}"><b>\${esc(tacticJersey(p))}</b><small>\${esc(p.name)}</small><em>\${esc(role||'Ruolo non assegnato')}</em></button>\`;}).join('');
+      const rosterHtml=roster.map(p=>{const pid=String(p.id),on=!!board[pid],roles=playerRoles(p),selected=board[pid]?.role||roles[0]||'';return \`<div class="tactic-roster-player \${on?'is-on':''}"><button type="button" class="tactic-roster-drag" data-tactic-player="\${esc(pid)}" aria-label="Trascina \${esc(p.name)} sul campo"><b>\${esc(tacticJersey(p))}</b><span>\${esc(p.name)}</span></button><select data-tactic-role-select="\${esc(pid)}" aria-label="Ruolo in tattica per \${esc(p.name)}"><option value="">Ruolo…</option>\${ROLE_OPTIONS.map(r=>\`<option value="\${esc(r)}" \${selected===r?'selected':''}>\${esc(r)}</option>\`).join('')}</select><button type="button" class="tactic-add-player" data-act="tactics-add" data-player="\${esc(pid)}">\${on?'Togli':'＋'}</button></div>\`;}).join('');
+      const title=pref.get('tanamen_tactics_draft_title')||'';
+      return \`<div class="tactics-screen tactic-editor"><a class="tactics-back" href="#/tattiche">← Annulla</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>\${esc(title)}</h1><p>Trascina i giocatori sul campo e assegna il ruolo</p></div></header>
+        <div class="tactic-toolbar"><button type="button" data-act="tactics-count" data-count="5" class="\${n===5?'is-active':''}">5vs5</button><button type="button" data-act="tactics-count" data-count="6" class="\${n===6?'is-active':''}">6vs6</button><button type="button" data-act="tactics-clear">Svuota campo</button></div>
+        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><div class="tactic-player-layer">\${tokens}</div><p class="pitch-hint" \${Object.keys(board).length?'hidden':''}>Trascina qui i giocatori</p></div>
+        <section class="tactic-roster"><h3>Giocatori · \${Object.keys(board).length}/\${n}</h3><div class="tactic-roster-list">\${rosterHtml||'<p>Nessun giocatore disponibile</p>'}</div></section>
+        <button type="button" class="tactics-propose tactic-save" data-act="tactics-save">Salva tattica</button></div>\`;
+    }
     if(id&&!item) return notFound('Tattica non trovata');
     if(item) {
-      const roster=S.players||[];
-      const selected=Array.isArray(item.players)?item.players:[];
-      const msgs=Array.isArray(item.messages)?item.messages:[];
-      const tokens=selected.map(pid=>{const p=P(pid);if(!p)return '';const roles=playerRoles(p).join(' · ');return `<span class="tactics-player-token"><b>${esc(String(p.jerseyNumber??p.jersey??p.number??'•'))}</b><small>${esc(p.name)}</small>${roles?`<em>${esc(roles)}</em>`:''}</span>`;}).join('');
+      const selected=Array.isArray(item.players)?item.players:[], msgs=Array.isArray(item.messages)?item.messages:[];
+      const tokens=selected.map(pid=>{const p=P(pid);if(!p)return '';const roles=playerRoles(p).join(' · ');return \`<span class="tactics-player-token"><b>\${esc(tacticJersey(p))}</b><small>\${esc(p.name)}</small>\${roles?\`<em>\${esc(roles)}</em>\`:''}</span>\`;}).join('');
       const user=tacticUser(), reaction=item.reactions&&item.reactions[user];
       const likes=Object.values(item.reactions||{}).filter(x=>x==='like').length, dislikes=Object.values(item.reactions||{}).filter(x=>x==='dislike').length;
-      return `<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a>
-        <header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(item.title)}</h1><p>di ${esc(item.author)} · ${esc(item.formation)}</p></div></header>
-        <section class="tactics-detail card">${[item.photo1,item.photo2].filter(url=>url&&/^https?:/.test(url)).map((url,i)=>`<img class="tactics-photo" src="${esc(url)}" alt="Foto tattica ${i+1}" loading="lazy">`).join('')}<div class="tactics-mini-pitch"><div class="tactics-pitch-lines"></div><span class="tactics-pitch-ball">⚽</span><b>${esc(item.formation)}</b><div class="tactics-player-grid">${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
-        <div class="tactics-reactions"><button class="${reaction==='like'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="like">👍 ${likes}</button><button class="${reaction==='dislike'?'is-active':''}" data-act="tactics-react" data-id="${esc(item.id)}" data-kind="dislike">👎 ${dislikes}</button></div>
-        <h3>Chat della tattica</h3><div class="tactics-chat">${msgs.map(m=>`<p><b>${esc(m.author)}:</b> ${esc(m.text)}</p>`).join('')||'<p class="muted-s">Ancora nessun messaggio. Avvia la discussione.</p>'}</div>
-        <button class="btn primary block" data-act="tactics-chat" data-id="${esc(item.id)}">Scrivi in chat</button></section></div>`;
+      return \`<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>\${esc(item.title)}</h1><p>di \${esc(item.author)} · \${esc(item.format||item.formation)}</p></div></header>
+        <section class="tactics-detail card"><div class="tactics-mini-pitch"><div class="tactics-pitch-lines"></div><b>\${esc(item.format||item.formation)}</b><div class="tactics-player-grid">\${tokens||'<small>Formazione non ancora disegnata</small>'}</div></div>
+        <div class="tactics-reactions"><button class="\${reaction==='like'?'is-active':''}" data-act="tactics-react" data-id="\${esc(item.id)}" data-kind="like">👍 \${likes}</button><button class="\${reaction==='dislike'?'is-active':''}" data-act="tactics-react" data-id="\${esc(item.id)}" data-kind="dislike">👎 \${dislikes}</button></div>
+        <h3>Chat della tattica</h3><div class="tactics-chat">\${msgs.map(m=>\`<p><b>\${esc(m.author)}:</b> \${esc(m.text)}</p>\`).join('')||'<p class="muted-s">Ancora nessun messaggio. Avvia la discussione.</p>'}</div><button class="btn primary block" data-act="tactics-chat" data-id="\${esc(item.id)}">Scrivi in chat</button></section></div>\`;
     }
-    const cards=items.slice().reverse().map(t=>{const rs=Object.values(t.reactions||{});return `<a class="tactics-archive-card" href="#/tattiche/${encodeURIComponent(t.id)}"><span class="tactics-thumb">⚽<small>${esc(t.formation)}</small></span><span class="tactics-card-copy"><b>${esc(t.title)}</b><small>di ${esc(t.author)} · ${esc(t.when)}</small></span><span class="tactics-card-stats"><i>👍 ${rs.filter(x=>x==='like').length}</i><i>👎 ${rs.filter(x=>x==='dislike').length}</i><i>▤ ${(t.messages||[]).length}</i></span><span class="tactics-chevron">›</span></a>`;}).join('');
-    return `<div class="tactics-screen"><a class="tactics-back" href="#/">← Home</a>
-      <header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>Tattiche</h1><p>Idee di gioco proposte dalla squadra</p></div></header>
-      <button class="tactics-propose" data-act="tactics-propose"><span>＋</span> Proponi Tattica</button>
-      <section class="tactics-archive"><div class="tactics-archive-head"><h2>▱ Archivio Tattiche</h2><span>${items.length} proposte</span></div>${cards||'<p class="tactics-empty">Nessuna tattica ancora. Proponi la prima!</p>'}</section>
-      <p class="tactics-note">Anteprima locale: contenuti salvati solo su questo browser.</p></div>`;
+    const cards=items.slice().reverse().map(t=>{const rs=Object.values(t.reactions||{});return \`<article class="tactics-archive-card"><a class="tactics-card-open" href="#/tattiche/\${encodeURIComponent(t.id)}"><span class="tactics-thumb">⚽<small>\${esc(t.format||t.formation)}</small></span><span class="tactics-card-copy"><b>\${esc(t.title)}</b><small>di \${esc(t.author)} · \${esc(t.when)}</small></span><span class="tactics-card-stats"><i>👍 \${rs.filter(x=>x==='like').length}</i><i>👎 \${rs.filter(x=>x==='dislike').length}</i><i>▤ \${(t.messages||[]).length}</i></span><span class="tactics-chevron">›</span></a><button type="button" class="tactics-delete" data-act="tactics-delete" data-id="\${esc(t.id)}" aria-label="Elimina \${esc(t.title)}">🗑</button></article>\`;}).join('');
+    return \`<div class="tactics-screen"><a class="tactics-back" href="#/">← Home</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>Tattiche</h1><p>Idee di gioco proposte dalla squadra</p></div></header>
+      <button class="tactics-propose" data-act="tactics-propose"><span>＋</span> Proponi Tattica</button><section class="tactics-archive"><div class="tactics-archive-head"><h2>▱ Archivio Tattiche</h2><span>\${items.length} proposte</span></div>\${cards||'<p class="tactics-empty">Nessuna tattica ancora. Proponi la prima!</p>'}</section><p class="tactics-note">Anteprima locale: contenuti salvati solo su questo browser.</p></div>\`;
   }
 
   function route() {

@@ -999,25 +999,29 @@
   }
 
 
-  /* ---------- Tattiche: prototipo locale ---------- */
-  function viewTactics() {
-    const roster = S.players || [];
-    const count = Number(pref.get('tanamen_tactics_count')) === 6 ? 6 : 5;
-    const roles = ['Attaccante','Difensore','Centrocampista','Portiere'];
-    const saved = (() => { try { return JSON.parse(pref.get('tanamen_tactics_board') || '{}'); } catch (_) { return {}; } })();
-    const board = saved[count] || {};
-    const placed = Object.entries(board).filter(([id]) => roster.some(p => p.id === id));
-    const slots = count === 6 ? 6 : 5;
-    const tokens = placed.map(([id,pos]) => { const p=P(id); if(!p) return ''; const role=(Array.isArray(p.roles)?p.roles:[]).slice(0,2); const wrong=pos.role && role.length && !role.includes(pos.role); return `<button class="tactic-token ${wrong?'out-role':''}" data-tactic-player="${esc(id)}" style="--x:${Math.max(4,Math.min(96,Number(pos.x)||50))}%;--y:${Math.max(4,Math.min(96,Number(pos.y)||50))}%" title="Tocca per selezionare">${esc(String(p.jersey||p.number||'—'))}<small>${esc(p.name)}</small></button>`; }).join('');
-    return `<div class="page-h"><div><a class="tactic-back" href="#/">← Home</a><h1>TATTICHE</h1><p class="muted-s">Prototipo locale · le modifiche restano su questo dispositivo</p></div></div>
-      <section class="card tactic-panel"><div class="tactic-toolbar"><button class="btn ${count===5?'primary':'ghost'} sm" data-act="tactics-count" data-count="5">5v5</button><button class="btn ${count===6?'primary':'ghost'} sm" data-act="tactics-count" data-count="6">6v6</button><button class="btn ghost sm" data-act="tactics-clear">Azzera campo</button></div>
-      <div class="tactic-pitch" id="tactic-pitch" aria-label="Campo tattico"><div class="pitch-midline"></div><div class="pitch-circle"></div><div class="pitch-box pitch-top"></div><div class="pitch-box pitch-bottom"></div>${tokens || '<span class="pitch-hint">Scegli un giocatore dalla rosa per aggiungerlo al campo</span>'}</div>
-      <div class="tactic-roster"><h3>Rosa · tocca un giocatore per aggiungerlo</h3><div class="tactic-roster-list">${roster.map(p=>{const on=!!board[p.id];return `<button class="tactic-roster-player ${on?'is-on':''}" data-act="tactics-add" data-player="${esc(p.id)}"><b>${esc(String(p.jersey||p.number||'—'))}</b><span>${esc(p.name)}</span>${on?'✓':'+'}</button>`;}).join('')}</div></div>
-      <div class="tactic-role-box"><label for="tactic-role-player">Ruoli del giocatore selezionato</label><select id="tactic-role-player">${roster.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="tactic-role-options">${roles.map(role=>`<label><input type="checkbox" data-tactic-role value="${role}"> ${role}</label>`).join('')}</div><p class="muted-s">Massimo due ruoli. Il token diventa rosso se lo posizioni fuori ruolo (se i ruoli sono impostati).</p></div>
-      <p class="tactic-footnote">Questa anteprima salva formazione e ruoli solo nel browser. Chat, permessi, sorteggio portieri e sincronizzazione tra utenti non sono ancora collegati.</p></section>`;
+  /* ---------- Tattiche: archivio locale di prova ---------- */
+  function getTactics() { try { return JSON.parse(pref.get('tanamen_tactics_archive') || '[]'); } catch (_) { return []; } }
+  function saveTactics(items) { pref.set('tanamen_tactics_archive', JSON.stringify(items)); }
+  function viewTactics(id) {
+    const items = getTactics();
+    const item = id ? items.find(x => x.id === id) : null;
+    if (id && !item) return notFound('Tattica non trovata');
+    if (item) {
+      const msgs = Array.isArray(item.messages) ? item.messages : [];
+      return `<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a>
+        <header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(item.title)}</h1><p>${esc(item.author)} · ${esc(item.formation)}</p></div></header>
+        <section class="tactics-detail card"><div class="tactics-mini-pitch"><span>⚽</span><b>${esc(item.formation)}</b><small>Campo tattico in preparazione</small></div>
+        <div class="tactics-reactions"><button data-act="tactics-react" data-id="${esc(item.id)}" data-kind="like">👍 ${item.likes||0}</button><button data-act="tactics-react" data-id="${esc(item.id)}" data-kind="dislike">👎 ${item.dislikes||0}</button></div>
+        <h3>Chat della tattica</h3><div class="tactics-chat">${msgs.map(m=>`<p><b>${esc(m.author)}:</b> ${esc(m.text)}</p>`).join('') || '<p class="muted-s">Ancora nessun messaggio. Avvia la discussione.</p>'}</div>
+        <button class="btn primary block" data-act="tactics-chat" data-id="${esc(item.id)}">Scrivi in chat</button></section></div>`;
+    }
+    const cards = items.slice().reverse().map(t => `<a class="tactics-archive-card" href="#/tattiche/${encodeURIComponent(t.id)}"><span class="tactics-thumb">⚽<small>${esc(t.formation)}</small></span><span class="tactics-card-copy"><b>${esc(t.title)}</b><small>di ${esc(t.author)} · ${esc(t.when)}</small></span><span class="tactics-card-stats"><i>👍 ${t.likes||0}</i><i>👎 ${t.dislikes||0}</i><i>▤ ${(t.messages||[]).length}</i></span><span class="tactics-chevron">›</span></a>`).join('');
+    return `<div class="tactics-screen"><a class="tactics-back" href="#/">← Home</a>
+      <header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>Tattiche</h1><p>Idee di gioco proposte dalla squadra</p></div></header>
+      <button class="tactics-propose" data-act="tactics-propose"><span>＋</span> Proponi Tattica</button>
+      <section class="tactics-archive"><div class="tactics-archive-head"><h2>▱ Archivio Tattiche</h2><span>${items.length} proposte</span></div>${cards || '<p class="tactics-empty">Nessuna tattica ancora. Proponi la prima!</p>'}</section>
+      <p class="tactics-note">Bozza locale: le proposte e la chat sono salvate solo su questo dispositivo.</p></div>`;
   }
-  function saveTacticBoard(count, board) { try { const all=JSON.parse(pref.get('tanamen_tactics_board')||'{}'); all[count]=board; pref.set('tanamen_tactics_board',JSON.stringify(all)); } catch (_) {} }
-  function getTacticBoard(count) { try { return JSON.parse(pref.get('tanamen_tactics_board')||'{}')[count]||{}; } catch (_) { return {}; } }
 
   function route() {
     if (!S.user || S.user.needsClaim) return;
@@ -1042,7 +1046,7 @@
     else if (a === 'giocatore') { tab = b === myId() && !isAdmin() ? 'me' : 'players'; html = viewPlayer(b); }
     else if (a === 'confronto') { tab = 'players'; html = viewComparison(b, c); }
     else if (a === 'hall') { tab = 'lb'; html = viewHall(); }
-    else if (a === 'tattiche') { tab = 'home'; html = viewTactics(); }
+    else if (a === 'tattiche') { tab = 'home'; html = viewTactics(b); }
     else if (a === 'gazzettanamen') { tab = 'home'; html = viewGazzettanamen(); if (!S.gazettaLoaded && !S.gazettaLoading) { S.gazettaLoading=true; Store.getGazettaEditions().then(items=>{S.gazettaEditions=items;S.gazettaLoaded=true;S.gazettaEditingId=items[0]?.id||null;}).catch(e=>toast('Gazzettanamen: '+e.message,'err')).finally(()=>{S.gazettaLoading=false;if(location.hash==='#/gazzettanamen'){route._keep=true;route();}}); } }
     else if (a === 'pallone-doro') { tab = 'pallone'; html = viewPalloneDoro(); }
     else if (a === 'stagioni') { tab = 'lb'; html = viewSeasons(); }
@@ -1178,6 +1182,9 @@
      ====================================================================== */
   let accountMenuModal = null;
   const ACT = {
+    'tactics-propose': async () => { const title=await promptBox('Proponi tattica','Nome della tattica',''); if(!title||!title.trim()) return; const formation=await promptBox('Modulo','Es. 4-2-3-1','4-2-3-1'); if(!formation||!formation.trim()) return; const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:'ora',likes:0,dislikes:0,messages:[]}); saveTactics(items); route(); },
+    'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; const key=el.dataset.kind==='like'?'likes':'dislikes'; t[key]=(t[key]||0)+1; saveTactics(items); route(); },
+    'tactics-chat': async el => { const text=await promptBox('Chat tattica','Scrivi un messaggio',''); if(!text||!text.trim())return; const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.messages=t.messages||[]; t.messages.push({author:(P(myId())||{}).name||'Giocatore',text:text.trim()}); saveTactics(items); route(); },
     'tactics-count': el => { pref.set('tanamen_tactics_count', el.dataset.count); route._keep=true; route(); },
     'tactics-add': el => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5; const board=getTacticBoard(n); const id=el.dataset.player; if(board[id]) delete board[id]; else { const occupied=Object.keys(board).length; if(occupied>=n) return toast('Il campo è pieno. Rimuovi prima un giocatore.','err'); board[id]={x:18+(occupied%3)*32,y:20+Math.floor(occupied/3)*22,role:''}; } saveTacticBoard(n,board); route._keep=true; route(); },
     'tactics-clear': () => { const n=Number(pref.get('tanamen_tactics_count'))===6?6:5; saveTacticBoard(n,{}); route._keep=true; route(); },

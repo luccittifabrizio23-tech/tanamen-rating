@@ -859,7 +859,6 @@
     const editions = S.gazettaEditions || [];
     const current = S.gazettaDraft || editions.find(x=>x.id===S.gazettaEditingId) || editions[0] || { title:'', kicker:'ULTIMA EDIZIONE', body:'', playerId:'', imageUrl:'', date:'' };
     const chosen = S.players.find(p => p.id === current.playerId);
-    const image = current.imageUrl && (current.imageUrl.startsWith('http://') || current.imageUrl.startsWith('https://') || current.imageUrl.startsWith('data:image/')) ? `<img class="gazetta-photo" src="${esc(current.imageUrl)}" alt="Foto di copertina">` : `<div class="gazetta-cover-art" aria-hidden="true"><span>⚽</span><i>90’</i></div>`;
     const editor = canPublishGazetta() ? `
       <section class="card gazetta-editor">
         <div class="gazetta-editor-head"><div><small>REDAZIONE</small><h2>Scrivi l’edizione</h2></div><span>EDITOR</span></div>
@@ -871,20 +870,28 @@
         <p class="muted-s">Le edizioni e le foto sono condivise con la squadra. Immagini fino a 8 MB.</p>
         <div class="gazetta-editor-actions"><button class="btn primary" data-act="gazetta-save">Salva edizione</button><button class="btn ghost" data-act="gazetta-new">Nuova edizione</button>${editions.length ? '<button class="btn danger-g" data-act="gazetta-delete">Elimina</button>' : ''}</div>
       </section>` : '';
+    const editionDate = current.date ? esc(current.date) : 'OGGI';
+    const intro = current.body || 'Le migliori giocate, le perle della serata e i commenti della redazione.';
+    const excerpt = intro.length > 150 ? intro.slice(0,147).trimEnd() + '…' : intro;
     return `
       <div class="page-h gazetta-page-head"><a class="gazetta-back" href="#/">‹ Dashboard</a><span class="eyebrow">EDIZIONE SPECIALE</span></div>
-      <article class="gazetta-front">
-        <div class="gazetta-overline">TANAMEN · RATING · REDAZIONE</div>
-        <div class="gazetta-mast">Gazzetta<span>namen</span></div>
-        <div class="gazetta-strap">IL GIORNALE UFFICIALE DEL TANAMEN</div>
-        <div class="gazetta-edition">EDIZIONE · ${esc(current.date || 'OGGI')}</div>
-        <div class="gazetta-kicker">${esc(current.kicker || 'ULTIMA EDIZIONE')}</div>
-        <h1 class="gazetta-headline">${esc(current.title || 'SENZA TITOLO').replace(/\\n/g,'<br>')}</h1>
-        ${chosen ? `<p class="gazetta-featured">PROTAGONISTA · ${esc(chosen.name)}</p>` : ''}
-        <div class="gazetta-rule"></div>
-        <p class="gazetta-intro">${esc(current.body || 'L’articolo non è ancora stato scritto.')}</p>
-        ${image}
-        <div class="gazetta-preview-note">Gazzettanamen · Il giornale ufficiale del Tanamen</div>
+      <section class="gazetta-home-hero">
+        <div class="gazetta-home-kicker">IL GIORNALE DEL TANAMEN</div>
+        <div class="gazetta-home-title">GAZZETTA<span>NAMEN</span></div>
+        <div class="gazetta-home-subtitle">Le notizie, le perle e i retroscena del giovedì.</div>
+        <span class="gazetta-home-mark" aria-hidden="true">▤</span>
+      </section>
+      <article class="card gazetta-home-edition">
+        <div class="gazetta-home-edition-meta"><span>ULTIMA EDIZIONE</span><span class="gazetta-home-date">${editionDate}</span></div>
+        <h1>${esc(current.title || 'Il giovedì che non dimenticheremo')}</h1>
+        ${chosen ? `<p class="gazetta-home-byline">PROTAGONISTA · ${esc(chosen.name)}</p>` : ''}
+        <p class="gazetta-home-intro">${esc(excerpt)}</p>
+        <div class="gazetta-home-rubrics">
+          <div><span>▤</span><b>Le pagelle</b><small>I voti della serata</small></div>
+          <div><span>☻</span><b>Le paperate</b><small>Gli errori memorabili</small></div>
+          <div><span>🏆</span><b>La miglior giocata</b><small>Il momento da applausi</small></div>
+        </div>
+        <a class="btn primary block gazetta-home-read" href="#/gazzettanamen">${editions.length ? 'Leggi l’edizione completa' : 'Apri Gazzettanamen'} ${ic('chev',16)}</a>
       </article>
       ${editor}
       ${editions.length > 1 ? `<div class="gazetta-archive-head"><h2>EDIZIONI PRECEDENTI</h2><span>ARCHIVIO</span></div><div class="card list gazetta-archive-list">${editions.slice(1).map((ed,i)=>`<button class="gazetta-archive-row" data-act="gazetta-open" data-index="${i+1}"><b>${esc(ed.title)}</b><small>${esc(ed.date || '')}</small></button>`).join('')}</div>` : ''}

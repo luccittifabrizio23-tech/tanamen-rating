@@ -2712,3 +2712,20 @@ html, body {
     height: 68px !important;
   }
 }
+
+
+/* Fit the Tattiche backdrop to the screen width without cropping the artwork. */
+.tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+  background-color: #100819 !important;
+  background-image: url("../assets/52036996-B7B4-4FE6-92A4-579A4B762488.png") !important;
+  background-size: 100% auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+@media (min-width: 760px) {
+  .tactics-screen:not(.tactic-editor):not(.tactics-detail) {
+    background-size: min(100%, 1100px) auto !important;
+    background-position: center top !important;
+  }
+}

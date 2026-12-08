@@ -1087,7 +1087,7 @@
             <div class="gazetta-launch-story-copy">
               <h2>${title}</h2><p>${intro}</p>
             </div>
-            ${edition.imageUrl && /^(https?:|data:image\/)/i.test(edition.imageUrl) ? `<img class="gazetta-launch-photo" src="${esc(edition.imageUrl)}" alt="Foto dell'edizione" loading="lazy">` : '<div class="gazetta-launch-photo-placeholder" aria-hidden="true">⚽</div>'}
+            <img class="gazetta-launch-photo" src="assets/condor-user-standard.png" alt="Il Professor Condor" loading="lazy">
           </div>
           <div class="gazetta-launch-rubrics">
             <div><i>▤</i><b>Le pagelle</b><small>I voti della serata</small></div>

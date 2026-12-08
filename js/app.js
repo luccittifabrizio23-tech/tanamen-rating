@@ -1225,7 +1225,7 @@
     'tactics-add': el => {
       const n=Number(pref.get('tanamen_tactics_count'))===6?6:5,board=getTacticBoard(n),id=el.dataset.player;
       if(board[id])delete board[id];
-      else {const occupied=Object.keys(board).length;if(occupied>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');const p=P(id),roles=playerRoles(p);board[id]={x:50,y:Math.max(10,Math.min(90,18+occupied*13)),role:roles[0]||''};}
+      else {const occupied=Object.keys(board).length;if(occupied>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');const p=P(id),roles=playerRoles(p);const slots=n===6?[[50,88],[25,67],[75,67],[25,42],[75,42],[50,22]]:[[50,88],[30,65],[70,65],[35,35],[65,35]];const [x,y]=slots[occupied]||[50,50];board[id]={x,y,role:roles[0]||''};}
       saveTacticBoard(n,board);route._keep=true;route();
     },
     'tactics-clear': () => {const n=Number(pref.get('tanamen_tactics_count'))===6?6:5;saveTacticBoard(n,{});route._keep=true;route();},

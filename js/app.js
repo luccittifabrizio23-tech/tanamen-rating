@@ -1011,7 +1011,7 @@
       const roster=S.players||[];
       const selected=Array.isArray(item.players)?item.players:[];
       const msgs=Array.isArray(item.messages)?item.messages:[];
-      const tokens=selected.map(pid=>{const p=P(pid);if(!p)return '';return `<span class="tactics-player-token"><b>${esc(String(p.jersey||p.number||'•'))}</b><small>${esc(p.name)}</small></span>`;}).join('');
+      const tokens=selected.map(pid=>{const p=P(pid);if(!p)return '';const roles=playerRoles(p).join(' · ');return `<span class="tactics-player-token"><b>${esc(String(p.jerseyNumber??p.jersey??p.number??'•'))}</b><small>${esc(p.name)}</small>${roles?`<em>${esc(roles)}</em>`:''}</span>`;}).join('');
       const user=tacticUser(), reaction=item.reactions&&item.reactions[user];
       const likes=Object.values(item.reactions||{}).filter(x=>x==='like').length, dislikes=Object.values(item.reactions||{}).filter(x=>x==='dislike').length;
       return `<div class="tactics-screen"><a class="tactics-back" href="#/tattiche">← Archivio tattiche</a>
@@ -1188,7 +1188,17 @@
      ====================================================================== */
   let accountMenuModal = null;
   const ACT = {
-    'tactics-propose': async () => { const title=await promptBox('Proponi tattica','Nome della tattica',''); if(!title||!title.trim())return; const formation=await promptBox('Modulo','Es. 4-2-3-1','4-2-3-1'); if(!formation||!formation.trim())return; const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:'ora',players:[],reactions:{},messages:[]}); saveTactics(items); route(); },
+    'tactics-propose': async () => {
+      const title=await promptBox('Proponi tattica','Nome della tattica',''); if(!title||!title.trim())return;
+      const formation=await promptBox('Modulo','Es. 4-2-3-1','4-2-3-1'); if(!formation||!formation.trim())return;
+      const roster=(S.players||[]).filter(p=>p.active!==false);
+      const names=roster.map(p=>p.name).join(', ');
+      const chosen=await promptBox('Giocatori in campo','Scrivi i nomi separati da virgola. I ruoli sono quelli già salvati nelle schede giocatore.\n\n'+names,'');
+      if(chosen===null)return;
+      const players=chosen.split(',').map(s=>s.trim()).filter(Boolean).map(name=>roster.find(p=>p.name.toLowerCase()===name.toLowerCase())).filter(Boolean).map(p=>p.id);
+      const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:new Date().toLocaleDateString('it-IT'),players,reactions:{},messages:[]});
+      saveTactics(items); route();
+    },
     'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.reactions=t.reactions||{}; const user=tacticUser(), kind=el.dataset.kind; t.reactions[user]=t.reactions[user]===kind?'':kind; saveTactics(items); route(); },
     'tactics-chat': async el => { const text=await promptBox('Chat tattica','Scrivi un messaggio',''); if(!text||!text.trim())return; const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.messages=t.messages||[]; t.messages.push({author:(P(myId())||{}).name||'Giocatore',text:text.trim()}); saveTactics(items); route(); },
     'tactics-count': el => { pref.set('tanamen_tactics_count', el.dataset.count); route._keep=true; route(); },

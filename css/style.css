@@ -1798,7 +1798,7 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 
 /* TATTICHE — archivio neon */
 .tactics-screen{position:relative;isolation:isolate;min-height:75vh;padding:14px 0 24px;color:#f8f2ff}
-.tactics-screen:before{content:"";position:fixed;z-index:-2;inset:-12px;background-image:linear-gradient(180deg,rgba(5,3,10,.30),rgba(5,3,10,.78) 58%,rgba(5,3,10,.92)),url("../assets/tattiche-sfondo-granchio.jpg"),url("../assets/tattiche-sfondo-polpo.jpg");background-size:cover,50% 100%,50% 100%;background-position:center,left center,right center;background-repeat:no-repeat;filter:blur(1.5px);transform:scale(1.02)}
+.tactics-screen:before{content:"";position:fixed;z-index:-2;inset:-12px;background-image:linear-gradient(180deg,rgba(5,3,10,.30),rgba(5,3,10,.78) 58%,rgba(5,3,10,.92)),url("../assets/tattiche-sfondo-viola.jpg"),url("../assets/tattiche-sfondo-granchio.jpg"),url("../assets/tattiche-sfondo-polpo.jpg");background-size:cover,cover,50% 100%,50% 100%;background-position:center,center,left center,right center;background-repeat:no-repeat;filter:blur(1.5px);transform:scale(1.02)}
 .tactics-back{display:inline-flex;color:#d9b8ff;text-decoration:none;font-size:12px;margin:0 0 16px}
 .tactics-heading{display:flex;align-items:center;gap:12px;margin:8px 8px 22px}
 .tactics-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border:2px solid #35ff89;border-radius:12px;color:#55ffa0;font-size:34px;box-shadow:0 0 16px #2bff8a75,inset 0 0 12px #20a85c33}
@@ -1871,3 +1871,5 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .tactic-token{transition:left .16s ease,top .16s ease,transform .16s ease,box-shadow .16s ease}
 .tactic-token:active{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 16px #b58aff99}
 .tactic-add-player:active{transform:scale(.96)}
+
+.tactics-detail .tactics-mini-pitch{position:relative;overflow:hidden}.tactics-detail .tactic-player-layer{position:absolute;inset:0}.tactic-pitch-lines{display:none}

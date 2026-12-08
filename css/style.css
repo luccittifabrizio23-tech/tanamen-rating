@@ -1798,8 +1798,8 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 
 /* TATTICHE — archivio neon */
 .tactics-screen{position:relative;isolation:isolate;min-height:75vh;padding:14px 0 24px;color:#f8f2ff}
-.tactics-screen:before{content:"";position:fixed;z-index:-2;inset:-12px;background-image:linear-gradient(180deg,rgba(5,3,10,.25),rgba(5,3,10,.78) 58%,rgba(5,3,10,.92)),url("../assets/tattiche-sfondo-viola.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(1.5px);transform:scale(1.02)}
-.tactics-screen:after{content:"";position:fixed;z-index:-1;inset:-12px;pointer-events:none;background-image:url("../assets/tattiche-sfondo-granchio.jpg"),url("../assets/tattiche-sfondo-polpo.jpg");background-size:50% 100%,50% 100%;background-position:left center,right center;background-repeat:no-repeat;opacity:.34;filter:blur(1.5px);transform:scale(1.02)}
+.tactics-screen:before{content:"";position:fixed;z-index:-2;inset:-18px;background-image:linear-gradient(180deg,rgba(5,3,10,.34),rgba(5,3,10,.76) 58%,rgba(5,3,10,.94)),url("../assets/tattiche-sfondo-viola.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(2px);transform:scale(1.03)}
+.tactics-screen:after{content:"";position:fixed;z-index:-1;inset:-18px;pointer-events:none;background-image:url("../assets/tattiche-sfondo-granchio.jpg"),url("../assets/tattiche-sfondo-polpo.jpg");background-size:42% auto,42% auto;background-position:left 10% center,right 10% center;background-repeat:no-repeat;opacity:.30;filter:blur(2px);transform:scale(1.03)}
 .tactics-back{display:inline-flex;color:#d9b8ff;text-decoration:none;font-size:12px;margin:0 0 16px}
 .tactics-heading{display:flex;align-items:center;gap:12px;margin:8px 8px 22px}
 .tactics-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border:2px solid #35ff89;border-radius:12px;color:#55ffa0;font-size:34px;box-shadow:0 0 16px #2bff8a75,inset 0 0 12px #20a85c33}
@@ -1835,15 +1835,15 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 
 
 /* TATTICHE — editor pulito e lavagna interattiva */
-.tactic-editor .tactics-heading{margin-bottom:14px}
+.tactic-editor:before,.tactic-editor:after{display:none!important}.tactic-editor .tactics-heading{margin-bottom:14px}
 .tactic-toolbar{display:flex;gap:8px;margin:0 0 12px}
 .tactic-toolbar button{flex:1;padding:10px 12px;border:1px solid #77459b;border-radius:12px;background:#1a1025;color:#e9d8fa;font-weight:800}
 .tactic-toolbar button.is-active{border-color:#47ff91;background:#0d2819;color:#b8ffd2;box-shadow:0 0 12px #22ff7740}
-.tactic-pitch{aspect-ratio:3/4;max-height:none;border:1px solid #fff9;border-radius:12px;background-color:#126a37;background-image:linear-gradient(#0000,#0000),url("../assets/tattiche-lavagna-verde.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 8px 26px #0005}
+.tactic-pitch{aspect-ratio:3/4;max-height:none;border:1px solid #fff9;border-radius:12px;background-color:#126a37;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 42px),linear-gradient(90deg,#0b6a36,#138744 50%,#0b6a36);background-size:auto;background-position:center;background-repeat:repeat;box-shadow:0 8px 26px #0005}
 .tactic-pitch:before{display:none}
 .tactic-pitch-lines{position:absolute;inset:2.5%;border:2px solid #ffffffd9;border-radius:2px;pointer-events:none}
 .tactic-pitch-lines:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffd9}
-.tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffd9;border-radius:50%}
+.tactic-pitch-lines:after{content:"";position:absolute;width:27%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffd9;border-radius:50%}.tactic-pitch-lines{background:linear-gradient(#ffffffd9,#ffffffd9) center/2px 100% no-repeat}.tactic-pitch-lines:before{top:0;left:20%;right:20%;height:18%;border:2px solid #ffffffd9;border-top:0}.tactic-pitch-lines:after{box-shadow:0 0 0 0 transparent}.tactic-pitch-lines{outline:0}.tactic-pitch-lines:before{box-shadow:0 0 0 0 transparent}
 .tactic-player-layer{position:absolute;inset:0}
 .tactic-token{width:42px;height:42px;padding:0;border-color:#fff;background:#5d2c9b;box-shadow:0 2px 9px #0009;z-index:2}
 .tactic-token b{font-size:15px;line-height:1}

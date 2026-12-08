@@ -1825,7 +1825,7 @@ body.thursday-mode .mvp::after { color:#ffd2a0; text-shadow:0 0 10px #ff5b50; }
 .tactics-empty,.tactics-note{padding:12px;color:#bba8ca;font-size:12px;text-align:center}
 .tactics-detail{margin-top:12px;padding:14px;border:1px solid #8e36df;background:#110b1b}
 .tactics-mini-pitch{display:grid;place-items:center;gap:8px;min-height:230px;border:2px solid #36ff85;border-radius:14px;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 40px),linear-gradient(90deg,#064d2d,#0b7b42,#064d2d);box-shadow:0 0 18px #27ff7d44;color:white}
-.tactics-mini-pitch span{font-size:44px}.tactics-mini-pitch b{font-size:24px}.tactics-mini-pitch small{color:#d4ffe3}
+.tactics-mini-pitch span{font-size:44px}.tactics-mini-pitch b{font-size:24px}.tactics-mini-pitch small{color:#d4ffe3}.tactics-player-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}.tactics-player-token{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:8px;border:1px solid #42ff92;border-radius:10px;background:#061b10cc;box-shadow:0 0 10px #27ff7d33}.tactics-player-token>b{font-size:14px;color:#ffe27a}.tactics-player-token>small{font-size:11px;color:#fff}.tactics-player-token>em{font-size:9px;color:#8effb7;font-style:normal;text-align:center}
 .tactics-reactions{display:flex;gap:10px;margin:14px 0}.tactics-reactions button{flex:1;padding:12px;border:1px solid #7543a2;border-radius:12px;background:#21132e;color:white;font-size:16px}
 .tactics-detail h3{margin:18px 0 8px}.tactics-chat{min-height:80px;padding:10px;border-radius:12px;background:#08060d;color:#e6d9f3;font-size:13px}.tactics-chat p{margin:5px 0}
 @keyframes tacticsGlow{50%{box-shadow:0 0 18px #18ff65,0 0 44px #17ff6555,inset 0 0 22px #15ff6128}}

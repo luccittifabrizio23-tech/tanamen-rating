@@ -1017,7 +1017,8 @@
       const title=pref.get('tanamen_tactics_draft_title')||'';
       return `<div class="tactics-screen tactic-editor"><a class="tactics-back" href="#/tattiche">← Annulla</a><header class="tactics-heading"><span class="tactics-icon">♟</span><div><h1>${esc(title)}</h1><p>Trascina i giocatori sul campo e assegna il ruolo</p></div></header>
         <div class="tactic-toolbar"><button type="button" data-act="tactics-count" data-count="5" class="${n===5?'is-active':''}">5vs5</button><button type="button" data-act="tactics-count" data-count="6" class="${n===6?'is-active':''}">6vs6</button><button type="button" data-act="tactics-clear">Svuota campo</button></div>
-        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${Object.keys(board).length?'hidden':''}>Trascina qui i giocatori</p></div>
+        <div class="tactic-formation-tools"><span>Formazione e schemi rapidi</span><button type="button" data-act="tactics-formation" data-formation="2-2">2-2</button><button type="button" data-act="tactics-formation" data-formation="1-2-1">1-2-1</button><button type="button" data-act="tactics-formation" data-formation="3-1">3-1</button><button type="button" data-act="tactics-formation" data-formation="calcio-inizio">Calcio d’inizio</button><button type="button" data-act="tactics-formation" data-formation="contropiede">Contropiede</button></div>
+        <div id="tactic-pitch" class="tactic-pitch" aria-label="Lavagna tattica"><div class="tactic-pitch-lines"></div><div class="tactic-player-layer">${tokens}</div><p class="pitch-hint" ${Object.keys(board).length?'hidden':''}>Aggiungi i giocatori dalla panchina</p></div>
         <section class="tactic-roster"><h3>Giocatori · ${Object.keys(board).length}/${n}</h3><div class="tactic-roster-list">${rosterHtml||'<p>Nessun giocatore disponibile</p>'}</div></section>
         <button type="button" class="tactics-propose tactic-save" data-act="tactics-save">Salva tattica</button></div>`;
     }
@@ -1217,6 +1218,12 @@
     },
     'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.reactions=t.reactions||{}; const user=tacticUser(), kind=el.dataset.kind; t.reactions[user]=t.reactions[user]===kind?'':kind; saveTactics(items); route(); },
     'tactics-chat': async el => { const text=await promptBox('Chat tattica','Scrivi un messaggio',''); if(!text||!text.trim())return; const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.messages=t.messages||[]; t.messages.push({author:(P(myId())||{}).name||'Giocatore',text:text.trim()}); saveTactics(items); route(); },
+    'tactics-formation': el => {
+      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n), ids=Object.keys(board), kind=el.dataset.formation;
+      const shapes={'2-2':[[50,89],[27,66],[73,66],[27,34],[73,34],[50,17]],'1-2-1':[[50,89],[50,67],[25,48],[75,48],[50,28],[50,14]],'3-1':[[50,89],[18,62],[50,62],[82,62],[50,30],[50,14]],'calcio-inizio':[[50,89],[50,51],[26,51],[74,51],[50,32],[50,14]],'contropiede':[[50,89],[22,66],[78,66],[37,32],[63,32],[50,14]]};
+      (shapes[kind]||shapes['2-2']).slice(0,n).forEach(([x,y],i)=>{if(board[ids[i]]){board[ids[i]].x=x;board[ids[i]].y=y;}});
+      saveTacticBoard(n,board); route._keep=true; route();
+    },
     'tactics-count': el => {
       const oldN=Number(pref.get('tanamen_tactics_count'))===6?6:5, n=Number(el.dataset.count)===6?6:5;
       if(oldN!==n){const oldBoard=getTacticBoard(oldN);pref.set('tanamen_tactic_board_'+n,JSON.stringify(Object.fromEntries(Object.entries(oldBoard).slice(0,n))));pref.set('tanamen_tactic_board_'+oldN,'{}');}

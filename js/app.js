@@ -1197,19 +1197,23 @@
   let accountMenuModal = null;
   const ACT = {
     'tactics-propose': async () => {
-      const title=await promptBox('Proponi tattica','Nome della tattica',''); if(!title||!title.trim())return;
-      const formation=await promptBox('Modulo','Es. 4-2-3-1','4-2-3-1'); if(!formation||!formation.trim())return;
-      const roster=(S.players||[]).filter(p=>p.active!==false);
-      const names=roster.map(p=>p.name).join(', ');
-      const chosen=await promptBox('Giocatori in campo','Scrivi i nomi separati da virgola. I ruoli sono quelli già salvati nelle schede giocatore.\n\n'+names,'');
-      if(chosen===null)return;
-      const players=chosen.split(',').map(s=>s.trim()).filter(Boolean).map(name=>roster.find(p=>p.name.toLowerCase()===name.toLowerCase())).filter(Boolean).map(p=>p.id);
-      const photo1=await promptBox('Prima foto (facoltativa)','Incolla il link https:// della prima foto',''); if(photo1===null)return;
-      const photo2=await promptBox('Seconda foto (facoltativa)','Incolla il link https:// della seconda foto',''); if(photo2===null)return;
-      const validPhoto=url=>!url||/^https?:/.test(url.trim());
-      if(!validPhoto(photo1)||!validPhoto(photo2))return toast('Le foto devono avere un link http:// o https:// valido.','err');
-      const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),formation:formation.trim(),author:(P(myId())||{}).name||'Giocatore',when:new Date().toLocaleDateString('it-IT'),players,photo1:photo1.trim(),photo2:photo2.trim(),reactions:{},messages:[]});
-      saveTactics(items); route();
+      const title=await promptBox('Nuova tattica','Dai un nome alla tattica',''); if(!title||!title.trim())return;
+      pref.set('tanamen_tactics_draft_title',title.trim());
+      pref.set('tanamen_tactics_count','5'); saveTacticBoard(5,{});
+      location.hash='#/tattiche/nuova'; route();
+    },
+    'tactics-save': async () => {
+      const title=pref.get('tanamen_tactics_draft_title')||'';
+      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n), players=Object.keys(board);
+      if(!title.trim())return toast('Inserisci il nome della tattica.','err');
+      if(players.length!==n)return toast('Aggiungi tutti i '+n+' giocatori prima di salvare.','err');
+      const items=getTactics(); items.push({id:'t'+Date.now(),title:title.trim(),format:n+'vs'+n,formation:n+'vs'+n,author:(P(myId())||{}).name||'Giocatore',when:new Date().toLocaleDateString('it-IT'),players,board,reactions:{},messages:[]});
+      saveTactics(items); pref.set('tanamen_tactics_draft_title',''); saveTacticBoard(n,{}); location.hash='#/tattiche'; route();
+    },
+    'tactics-delete': async el => {
+      const t=getTactics().find(x=>x.id===el.dataset.id); if(!t)return;
+      if(!confirm('Eliminare la tattica «'+t.title+'» dall’archivio?'))return;
+      saveTactics(getTactics().filter(x=>x.id!==t.id)); route();
     },
     'tactics-react': el => { const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.reactions=t.reactions||{}; const user=tacticUser(), kind=el.dataset.kind; t.reactions[user]=t.reactions[user]===kind?'':kind; saveTactics(items); route(); },
     'tactics-chat': async el => { const text=await promptBox('Chat tattica','Scrivi un messaggio',''); if(!text||!text.trim())return; const items=getTactics(), t=items.find(x=>x.id===el.dataset.id); if(!t)return; t.messages=t.messages||[]; t.messages.push({author:(P(myId())||{}).name||'Giocatore',text:text.trim()}); saveTactics(items); route(); },
@@ -1576,27 +1580,25 @@ toast(err.message || 'Errore notifiche', 'err');
   });
 
   let tacticDrag = null;
-  document.addEventListener('pointerdown', e => { const token=e.target.closest('[data-tactic-player]'); if(token) tacticDrag={id:token.dataset.tacticPlayer,startX:e.clientX,startY:e.clientY,moved:false}; });
+  document.addEventListener('pointerdown', e => { const token=e.target.closest('[data-tactic-player]'); if(token) tacticDrag={id:token.dataset.tacticPlayer}; });
   document.addEventListener('pointerup', e => {
     if(!tacticDrag) return;
     const drag=tacticDrag; tacticDrag=null;
     const pitch=document.getElementById('tactic-pitch'); if(!pitch) return;
     const rect=pitch.getBoundingClientRect(); if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) return;
     const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, board=getTacticBoard(n);
-    if(!board[drag.id]) return;
+    if(!board[drag.id]&&Object.keys(board).length>=n)return toast('Il campo è pieno. Rimuovi prima un giocatore.','err');
+    const p=P(drag.id), roles=playerRoles(p);
+    board[drag.id]=board[drag.id]||{role:roles[0]||''};
     board[drag.id].x=Math.max(4,Math.min(96,((e.clientX-rect.left)/rect.width)*100));
     board[drag.id].y=Math.max(4,Math.min(96,((e.clientY-rect.top)/rect.height)*100));
     saveTacticBoard(n,board); route._keep=true; route();
   });
   document.addEventListener('change', e => {
-    if(e.target.id==='tactic-role-player' || e.target.matches('[data-tactic-role]')) {
-      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, id=document.getElementById('tactic-role-player')?.value;
-      if(!id) return;
-      const chosen=[...document.querySelectorAll('[data-tactic-role]:checked')].map(x=>x.value);
-      if(chosen.length>2){e.target.checked=false;return toast('Puoi selezionare al massimo due ruoli.','err');}
-      const p=P(id); if(p){p.roles=chosen;try{localStorage.setItem('tanamen_tactics_roles',JSON.stringify({[id]:chosen}));}catch(_){}}
-      const board=getTacticBoard(n); if(board[id]) board[id].role=chosen[0]||''; saveTacticBoard(n,board);
-      route._keep=true; route();
+    if(e.target.matches('[data-tactic-role-select]')) {
+      const n=Number(pref.get('tanamen_tactics_count'))===6?6:5, id=e.target.dataset.tacticRoleSelect;
+      const board=getTacticBoard(n); if(!board[id])board[id]={x:50,y:50};
+      board[id].role=e.target.value; saveTacticBoard(n,board); route._keep=true; route();
     }
   });
 
